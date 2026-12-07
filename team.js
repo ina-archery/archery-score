@@ -7,6 +7,7 @@
 var A=window.__A; if(!A)return;
 var t=A.t, TK='archery_team_v1', DK='archery_announce_seen';
 var COPYRIGHT='© 2026 M.Inamoto';
+var TIP_URL='https://buy.stripe.com/28E7sLapWfO678S24Q4F200';   // 作者への応援（Stripe支払いリンク・社長個人）2026-12-07
 
 /* ---------- English text (other languages fall back to Japanese) ---------- */
 (function(){var en=window.I18N&&window.I18N.en; if(!en)return;
@@ -26,6 +27,9 @@ var COPYRIGHT='© 2026 M.Inamoto';
  '名前を入れてください':'Please enter a name',
  '読み込み中…':'Loading…','まだ記録がありません':'No records yet',
  '最近の記録':'Recent records','自己ベスト':'Personal best','件':' records',
+ '作者にコーヒーを奢る':'Buy the author a coffee','コーヒーを奢る':'Buy a coffee',
+ 'このアプリは無料です。気に入っていただけたら、作者にコーヒー1杯分の応援をいただけるとうれしいです（100円から・任意です）。':'This app is free. If you like it, a coffee for the author would be much appreciated (from 100 yen, entirely optional).',
+ '作者（個人）への応援です。お店（ハスコ）の売上ではありません。支払いはStripeの画面で行われ、カード情報は作者に届きません。':'This supports the author personally. It is not a sale of the shop (HASCO). Payment is handled on Stripe\'s page; your card details never reach the author.',
  'お知らせ':'Notice','閉じる':'Close','開く':'Open',
  '無断での複製・再配布・改変を禁じます。個人での利用は自由です。':'Copying, redistribution and modification without permission are prohibited. Personal use is free.',
  'チームから抜けますか？':'Leave this team?','このチームから抜ける':'Leave this team','スコア管理人':'Score manager','（未設定）':'(not set)','スコア管理人の名前':'Score manager name','例：山田':'e.g. Yamada','管理人が変わったときは、新しい管理人の名前を入れて、新しいリンクをチームに送ってください。リンクを開いた人に、名前が更新されます。':'When the manager changes, enter the new name and send the new link to the team. Anyone who opens it gets the name updated.','同じ名前のチームに、すでに入っています。新しいリンクに入れ替えますか？':'You are already in a team with this name. Replace it with the new link?','入れ替える':'Replace','入れ替えました':'Replaced','代表を交代するとき':'When the leader changes','このチームの招待リンクを出す':'Show the invitation link of this team','このリンクを、チームに入れたい人に送ってください。':'Send this link to people you want to join the team.','Archery Score のチーム「':'Archery Score team "','」に入るリンクです。開いて「入る」を押してください。':'" - open this link and tap Join.','チームを切り替える':'Switch team','ほかのチームにも入るときは、そのチームの招待リンクを開いてください。このチームはそのまま残ります。':'To join another team, open the invitation link for that team. This team stays as it is.',
@@ -263,6 +267,10 @@ function cards(){
      +'<div class="row"><button data-team-act="inv">'+t('このチームの招待リンクを出す')+'</button></div>'+(showInv===T.id?inviteHtml(T):'')
      +'<div class="row"><button class="warn" data-team-act="leave">'+t('このチームから抜ける')+'</button></div>'
      +'<p class="note">'+t('ほかのチームにも入るときは、そのチームの招待リンクを開いてください。このチームはそのまま残ります。')+'</p>'+guideHtml()+'</div>'}
+  h+='<div class="card" style="text-align:center"><h2>☕ '+t('作者にコーヒーを奢る')+'</h2>'
+   +'<p class="note">'+t('このアプリは無料です。気に入っていただけたら、作者にコーヒー1杯分の応援をいただけるとうれしいです（100円から・任意です）。')+'</p>'
+   +'<a href="'+TIP_URL+'" target="_blank" rel="noopener" style="display:inline-block;margin:6px 0;padding:10px 22px;border-radius:10px;background:var(--accent);color:var(--on);font-weight:bold;text-decoration:none">☕ '+t('コーヒーを奢る')+'</a>'
+   +'<p class="note" style="font-size:.75rem">'+t('作者（個人）への応援です。お店（ハスコ）の売上ではありません。支払いはStripeの画面で行われ、カード情報は作者に届きません。')+'</p></div>';
   h+='<p class="note" style="text-align:center;margin:14px 0 0"><b style="font-size:1rem;color:var(--text)">Let\'s keep score!</b><br>'+COPYRIGHT+'<br>'+t('無断での複製・再配布・改変を禁じます。個人での利用は自由です。')+'</p>';
   return h;
 }
