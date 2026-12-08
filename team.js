@@ -267,10 +267,11 @@ function cards(){
      +'<div class="row"><button data-team-act="inv">'+t('このチームの招待リンクを出す')+'</button></div>'+(showInv===T.id?inviteHtml(T):'')
      +'<div class="row"><button class="warn" data-team-act="leave">'+t('このチームから抜ける')+'</button></div>'
      +'<p class="note">'+t('ほかのチームにも入るときは、そのチームの招待リンクを開いてください。このチームはそのまま残ります。')+'</p>'+guideHtml()+'</div>'}
-  h+='<div class="card" style="text-align:center"><h2>☕ '+t('作者にコーヒーを奢る')+'</h2>'
-   +'<p class="note">'+t('このアプリは無料です。気に入っていただけたら、作者にコーヒー1杯分の応援をいただけるとうれしいです（100円から・任意です）。')+'</p>'
-   +'<a href="'+TIP_URL+'" target="_blank" rel="noopener" style="display:inline-block;margin:6px 0;padding:10px 22px;border-radius:10px;background:var(--accent);color:var(--on);font-weight:bold;text-decoration:none">☕ '+t('コーヒーを奢る')+'</a>'
-   +'<p class="note" style="font-size:.75rem">'+t('作者（個人）への応援です。お店（ハスコ）の売上ではありません。支払いはStripeの画面で行われ、カード情報は作者に届きません。')+'<br><a href="tokushoho.html" target="_blank" rel="noopener">'+t('特定商取引法に基づく表示')+'</a></p></div>';
+  var CUP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5c-.6.8.6 1.7 0 2.5M12 3.5c-.6.8.6 1.7 0 2.5"/></svg>';
+  h+='<div class="card tipcard"><div class="tipicon">'+CUP+'</div><h2>'+t('作者にコーヒーを奢る')+'</h2>'
+   +'<p>'+t('このアプリは無料です。気に入っていただけたら、作者にコーヒー1杯分の応援をいただけるとうれしいです（100円から・任意です）。')+'</p>'
+   +'<a class="tipbtn" href="'+TIP_URL+'" target="_blank" rel="noopener">'+CUP+'<span>'+t('コーヒーを奢る')+'</span></a>'
+   +'<p class="tipfine">'+t('作者（個人）への応援です。お店（ハスコ）の売上ではありません。支払いはStripeの画面で行われ、カード情報は作者に届きません。')+'<br><a href="tokushoho.html" target="_blank" rel="noopener">'+t('特定商取引法に基づく表示')+'</a></p></div>';
   h+='<p class="note" style="text-align:center;margin:14px 0 0"><b style="font-size:1rem;color:var(--text)">Let\'s keep score!</b><br>'+COPYRIGHT+'<br>'+t('無断での複製・再配布・改変を禁じます。個人での利用は自由です。')+'</p>';
   return h;
 }

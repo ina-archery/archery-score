@@ -129,11 +129,121 @@ table.cal td{height:3em;vertical-align:top;padding:2px;font-size:.85rem}table.ca
 #printArea{display:none}
 .flash{position:fixed;left:10px;right:10px;bottom:70px;z-index:99;max-width:520px;margin:0 auto;background:var(--accent);color:var(--on);border-radius:12px;padding:10px 14px;text-align:center;box-shadow:0 4px 14px #0007;pointer-events:none}
 #toast{position:fixed;left:10px;right:10px;bottom:70px;z-index:99;max-width:520px;margin:0 auto;background:var(--accent);color:var(--on);border-radius:12px;padding:10px 14px;text-align:center;box-shadow:0 4px 14px #0007;cursor:pointer}
+/* ===== v2 look (2026-12): app-like styling. Overrides the rules above; colors still follow the chosen theme (--accent) ===== */
+:root{--bg:#f2f4f3;--line:#e1e6e3;--soft:#eef2f0;--sh:0 1px 2px rgba(16,28,22,.05),0 6px 20px rgba(16,28,22,.07);--r:18px;
+  --tint:#e3efe8;--tint:color-mix(in srgb,var(--accent) 10%,var(--card));--tint2:color-mix(in srgb,var(--accent) 18%,var(--card))}
+@media (prefers-color-scheme:dark){:root{--bg:#0d110f;--card:#171c1a;--line:#2a332f;--soft:#212826;--sh:0 0 0 1px rgba(255,255,255,.05);--tint:#22302a;--tint:color-mix(in srgb,var(--accent) 16%,var(--card));--tint2:color-mix(in srgb,var(--accent) 26%,var(--card))}}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif;font-feature-settings:"palt" 1;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;padding:0 12px calc(86px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:15;margin:0 -12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;max-width:none;
+  background:var(--bg);background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px)}
+header h1,header small{max-width:680px;margin-left:auto;margin-right:auto}
+header h1{display:flex;align-items:center;gap:9px;font-size:1.12rem;font-weight:800;letter-spacing:.01em}
+header h1 .logo{flex:none;width:30px;height:30px;border-radius:9px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 80%,#fff),var(--accent));color:var(--on);display:grid;place-items:center;box-shadow:0 2px 8px color-mix(in srgb,var(--accent) 40%,transparent)}
+header h1 .logo svg{width:20px;height:20px}
+header small{display:block;font-size:.78rem;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{padding-top:4px}
+.card{border:0;border-radius:var(--r);padding:14px;margin:0 0 12px;box-shadow:var(--sh)}
+h2{font-size:1.02rem;font-weight:800;margin:0 0 10px;letter-spacing:.01em}
+/* buttons: tonal by default, solid for primary / selected */
+button{border:0;background:var(--tint);color:var(--accent);border-radius:12px;padding:.45em .8em;font-size:.88rem;font-weight:600;min-height:40px;
+  transition:transform .1s ease,background-color .15s ease,box-shadow .15s ease,opacity .15s}
+button:active:not(:disabled){transform:scale(.96)}
+button.on{background:var(--accent);color:var(--on);box-shadow:0 2px 8px color-mix(in srgb,var(--accent) 30%,transparent)}
+button.pri{background:var(--accent);background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 86%,#fff),var(--accent));color:var(--on);font-weight:800;letter-spacing:.02em;min-height:48px;border-radius:14px;
+  box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.18)}
+button.warn{background:#fbeceb;background:color-mix(in srgb,var(--warn) 10%,var(--card));color:var(--warn)}
+button:disabled{opacity:.35;box-shadow:none}
+input,select,textarea{border:1px solid transparent;background:var(--soft);border-radius:12px;padding:.6em .75em;transition:border-color .15s,box-shadow .15s,background .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);background:var(--card);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
+input[type=checkbox],input[type=radio]{width:auto;accent-color:var(--accent);transform:scale(1.15);margin-right:6px}
+label{font-weight:600;margin:10px 0 4px}
+/* chips and segmented tabs */
+.chips{gap:8px}
+.chips button{border-radius:999px;min-height:36px;padding:.2em 1em}
+.tabs{background:var(--soft);padding:4px;border-radius:14px;gap:4px}
+.tabs button{background:transparent;color:var(--sub);border-radius:11px;box-shadow:none;line-height:1.3;padding:.4em .5em}
+.tabs button.on{background:var(--card);color:var(--accent);font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tabs button small{font-weight:700;color:var(--text)}
+/* score summary */
+.sum{gap:8px}
+.sum div{border-radius:14px;padding:8px 2px}
+.sum small{font-weight:600}
+.sum b{font-weight:800;letter-spacing:-.01em}
+.sum .grand{border-radius:18px;padding:10px 6px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 82%,#fff) 0%,var(--accent) 60%,color-mix(in srgb,var(--accent) 80%,#000) 100%);
+  box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 32%,transparent)}
+.sum .grand b{font-size:2.6rem;line-height:1.1;letter-spacing:-.02em}
+.sum .grand small{color:var(--on);opacity:.85}
+.stat div{border-radius:14px;padding:8px 4px}.stat b{font-weight:800}
+.now{font-size:1.05rem;margin:10px 0 8px}
+/* target and score pad */
+svg#tg{border-radius:16px;background:#e4e9e6}
+@media (prefers-color-scheme:dark){svg#tg{background:#26302b}}
+.pad{gap:8px}
+.pad button{border:0;border-radius:14px;min-height:50px;font-size:1.25rem;font-weight:800;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.14)}
+.pad .k1,.pad .k2{box-shadow:inset 0 0 0 1px rgba(0,0,0,.14),inset 0 -3px 0 rgba(0,0,0,.1),0 1px 3px rgba(0,0,0,.1)}
+.pad .k0{background:#7d8481}
+/* score table */
+table{border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+th,td{border-color:var(--line)}
+th{font-weight:600}
+td.tot{font-weight:800}
+tfoot td,tfoot th{font-weight:800}
+/* lists */
+.li{border:0;border-radius:16px;padding:12px 12px 12px 14px;margin-bottom:10px;box-shadow:var(--sh)}
+.li .m b{font-weight:800}
+.li button{min-height:34px;border-radius:10px}
+/* bottom navigation */
+nav{background:var(--card);background:color-mix(in srgb,var(--card) 84%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  border-top:1px solid var(--line);padding:4px 6px env(safe-area-inset-bottom)}
+nav button{background:transparent;color:var(--sub);min-height:58px;font-size:.7rem;font-weight:600;border-radius:14px;box-shadow:none}
+nav button.on{background:transparent;color:var(--accent);font-weight:800}
+nav button span{display:flex;align-items:center;justify-content:center;width:56px;height:30px;margin:0 auto 2px;border-radius:15px;transition:background-color .2s}
+nav button.on span{background:var(--tint2)}
+nav button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* dialogs, toast, misc */
+dialog{border:0;border-radius:24px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+dialog[open]{animation:dlgIn .22s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes dlgIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+dialog::backdrop{background:rgba(10,16,13,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#dlgq .row button{border-radius:14px}
+.flash,#toast{border-radius:16px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25);bottom:calc(84px + env(safe-area-inset-bottom))}
+.res{border-radius:14px}
+.hitem{border:0;box-shadow:var(--sh);border-radius:16px}
+.hqlink{border:0;background:var(--tint);border-radius:14px;font-weight:600}
+.bar i{border-radius:6px}
+.view.on{animation:viewIn .2s ease}
+@keyframes viewIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+nav button.on{box-shadow:none}
+.chips button{font-size:.8rem;padding:.2em .7em}
+a{color:var(--accent)}
+@media (prefers-color-scheme:dark){
+  .sum .grand{color:#fff;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 62%,#0d110f),color-mix(in srgb,var(--accent) 34%,#0d110f));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 40%,transparent)}
+  .sum .grand small{color:#fff}
+  .tabs button.on{background:#2c3531}
+}
+/* coffee (tip) card */
+.tipcard{text-align:center;padding:20px 16px 16px;background:linear-gradient(160deg,#fff8ef 0%,#fdebd6 100%);color:#3b2a1e}
+.tipcard h2{font-size:1.1rem;margin:8px 0 6px;color:#3b2a1e}
+.tipcard p{margin:0 0 12px;font-size:.88rem;line-height:1.6;color:#5a4636}
+.tipicon{width:52px;height:52px;margin:0 auto;border-radius:16px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#b07a4f,#6f4428);box-shadow:0 6px 16px rgba(111,68,40,.35)}
+.tipicon svg{width:28px;height:28px}
+.tipbtn{display:inline-flex;align-items:center;gap:8px;padding:12px 28px;border-radius:999px;background:linear-gradient(180deg,#8a5a36,#5e3a21);color:#fff!important;font-weight:800;letter-spacing:.03em;text-decoration:none;
+  box-shadow:0 6px 18px rgba(94,58,33,.35),inset 0 1px 0 rgba(255,255,255,.2);transition:transform .1s}
+.tipbtn:active{transform:scale(.96)}
+.tipbtn svg{width:20px;height:20px}
+.tipcard .tipfine{font-size:.72rem;color:#7a6452;margin:14px 0 0}
+.tipcard .tipfine a{color:#6f4428}
+@media (prefers-color-scheme:dark){
+  .tipcard{background:linear-gradient(160deg,#2a2018 0%,#1f1712 100%);color:#f3e6d8}
+  .tipcard h2{color:#f6e9da}.tipcard p{color:#d9c6b3}.tipcard .tipfine{color:#b39c87}.tipcard .tipfine a{color:#e0b88f}
+}
+@media (prefers-reduced-motion:reduce){.view.on,dialog[open]{animation:none}button{transition:none}}
 @media (orientation:landscape) and (max-height:600px){
   header,main{max-width:none}
   body{padding:0 8px 52px}
   header{padding:4px 2px 2px}header h1{font-size:.95rem}
-  nav button{min-height:40px;padding:0}nav button span{font-size:1.05rem;display:inline;margin-right:4px}nav button i{display:inline}
+  nav button{min-height:40px;padding:0}nav button span{font-size:1.05rem;display:inline-flex;vertical-align:middle;width:auto;height:auto;padding:3px 8px;margin:0 4px 0 0}nav button i{display:inline}nav button svg{width:19px;height:19px}
+  header{position:static;padding:4px 10px 2px}header h1,header small{max-width:none}
   .sbs>.scwrap{flex:0 0 38%}
   .sbs>.tgwrap{position:sticky;top:6px;align-self:flex-start}
   svg#tg{max-width:none;max-height:calc(100vh - 66px)}
@@ -152,7 +262,7 @@ table.cal td{height:3em;vertical-align:top;padding:2px;font-size:.85rem}table.ca
 </style>
 </head>
 <body>
-<header><h1>🎯 <span data-i18n="アーチェリー スコア記録"></span></h1><small id="sub"></small></header>
+<header><h1><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg></span><span data-i18n="アーチェリー スコア記録"></span></h1><small id="sub"></small></header>
 <main>
   <section id="v-rec" class="view on"></section>
   <section id="v-hist" class="view"></section>
@@ -162,11 +272,11 @@ table.cal td{height:3em;vertical-align:top;padding:2px;font-size:.85rem}table.ca
   <section id="v-help" class="view"></section>
 </main>
 <nav>
-  <button data-act="nav" data-v="rec" id="n-rec"><span>🎯</span><i data-i18n="記録"></i></button>
-  <button data-act="nav" data-v="hist" id="n-hist"><span>📋</span><i data-i18n="履歴"></i></button>
-  <button data-act="nav" data-v="ana" id="n-ana"><span>📈</span><i data-i18n="分析"></i></button>
-  <button data-act="nav" data-v="cal" id="n-cal"><span>📅</span><i data-i18n="予定"></i></button>
-  <button data-act="nav" data-v="set" id="n-set"><span>⚙️</span><i data-i18n="設定"></i></button>
+  <button data-act="nav" data-v="rec" id="n-rec"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><i data-i18n="記録"></i></button>
+  <button data-act="nav" data-v="hist" id="n-hist"><span><svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 8.5h8M8 12.5h8M8 16.5h5"/></svg></span><i data-i18n="履歴"></i></button>
+  <button data-act="nav" data-v="ana" id="n-ana"><span><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M4 16l5-5 4 3 7-8"/><path d="M15 6h5v5"/></svg></span><i data-i18n="分析"></i></button>
+  <button data-act="nav" data-v="cal" id="n-cal"><span><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><i data-i18n="予定"></i></button>
+  <button data-act="nav" data-v="set" id="n-set"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><i data-i18n="設定"></i></button>
 </nav>
 <dialog id="dlg"></dialog>
 <div id="printArea"></div>
