@@ -27,7 +27,7 @@ var TIP_URL='https://buy.stripe.com/28E7sLapWfO678S24Q4F200';   // 作者への�
  '名前を入れてください':'Please enter a name',
  '読み込み中…':'Loading…','まだ記録がありません':'No records yet',
  '最近の記録':'Recent records','自己ベスト':'Personal best','件':' records',
- '作者にコーヒーを奢る':'Buy the author a coffee','コーヒーを奢る':'Buy a coffee',
+ '作者にコーヒーを奢る':'Buy the author a coffee','特定商取引法に基づく表示':'Legal notice (Japan)','コーヒーを奢る':'Buy a coffee',
  'このアプリは無料です。気に入っていただけたら、作者にコーヒー1杯分の応援をいただけるとうれしいです（100円から・任意です）。':'This app is free. If you like it, a coffee for the author would be much appreciated (from 100 yen, entirely optional).',
  '作者（個人）への応援です。お店（ハスコ）の売上ではありません。支払いはStripeの画面で行われ、カード情報は作者に届きません。':'This supports the author personally. It is not a sale of the shop (HASCO). Payment is handled on Stripe\'s page; your card details never reach the author.',
  'お知らせ':'Notice','閉じる':'Close','開く':'Open',
@@ -270,7 +270,7 @@ function cards(){
   h+='<div class="card" style="text-align:center"><h2>☕ '+t('作者にコーヒーを奢る')+'</h2>'
    +'<p class="note">'+t('このアプリは無料です。気に入っていただけたら、作者にコーヒー1杯分の応援をいただけるとうれしいです（100円から・任意です）。')+'</p>'
    +'<a href="'+TIP_URL+'" target="_blank" rel="noopener" style="display:inline-block;margin:6px 0;padding:10px 22px;border-radius:10px;background:var(--accent);color:var(--on);font-weight:bold;text-decoration:none">☕ '+t('コーヒーを奢る')+'</a>'
-   +'<p class="note" style="font-size:.75rem">'+t('作者（個人）への応援です。お店（ハスコ）の売上ではありません。支払いはStripeの画面で行われ、カード情報は作者に届きません。')+'</p></div>';
+   +'<p class="note" style="font-size:.75rem">'+t('作者（個人）への応援です。お店（ハスコ）の売上ではありません。支払いはStripeの画面で行われ、カード情報は作者に届きません。')+'<br><a href="tokushoho.html" target="_blank" rel="noopener">'+t('特定商取引法に基づく表示')+'</a></p></div>';
   h+='<p class="note" style="text-align:center;margin:14px 0 0"><b style="font-size:1rem;color:var(--text)">Let\'s keep score!</b><br>'+COPYRIGHT+'<br>'+t('無断での複製・再配布・改変を禁じます。個人での利用は自由です。')+'</p>';
   return h;
 }
