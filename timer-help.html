@@ -34,7 +34,7 @@ nav a{background:#fff;border:1px solid #ccc;border-radius:999px;padding:4px 12px
 <main>
 <h1>アーチェリータイマーの使い方</h1>
 <p class="lead">信号の色と合図の音で、行射の時間を計ります。</p>
-<nav><a href="#start">はじめて</a><a href="#color">色と音</a><a href="#btn">ボタン</a><a href="#alt">交互射ち</a><a href="#stop">非常停止</a><a href="#remote">リモコン</a><a href="#trouble">困ったとき</a></nav>
+<nav><a href="#start">はじめて</a><a href="#remote" style="background:#f58220;border-color:#f58220;color:#fff;font-weight:700">📱 リモコン</a><a href="#color">色と音</a><a href="#btn">ボタン</a><a href="#alt">交互射ち</a><a href="#stop">非常停止</a><a href="#trouble">困ったとき</a></nav>
 
 <section id="start">
 <h2>はじめて使うとき（4つだけ）</h2>
@@ -45,6 +45,23 @@ nav a{background:#fff;border:1px solid #ccc;border-radius:999px;padding:4px 12px
 <li><span class="b go">開始</span> を押します。あとは自動で進みます。</li>
 </ol>
 <p class="note">音が出るように、スマホの音量を上げてください。音は <b>設定</b> の「試し鳴らし」で確かめられます。</p>
+</section>
+
+<section id="remote" style="border:3px solid #f58220">
+<h2 style="font-size:21px">📱 スマホがリモコンになる</h2>
+<p><b>もう1台のスマホから、離れた場所でタイマーを操作できます。</b></p>
+<ol class="steps">
+<li>表示する端末で、いちばん上の <span class="b go">📱 リモコン</span> を押します。QRコードが出ます。</li>
+<li>操作するスマホのカメラで、そのQRコードを読み取ります。</li>
+<li>大きいボタンの画面が出たら、準備完了です。</li>
+</ol>
+<table>
+<tr><th><span class="b go">開始</span></th><td>始める・一時停止</td></tr>
+<tr><th><span class="b">戻る</span></th><td>今のエンドを最初に戻す（始める前に押すと、前のエンドへ）</td></tr>
+<tr><th><span class="b">スキップ</span></th><td>すぐ次へ進む</td></tr>
+<tr><th><span class="b em">非常停止</span></th><td>5回鳴らして止める</td></tr>
+</table>
+<p class="note">どちらの端末もインターネットが必要です。表示する端末は、タイマーを開いたままにしてください。</p>
 </section>
 
 <section id="color">
@@ -90,7 +107,7 @@ nav a{background:#fff;border:1px solid #ccc;border-radius:999px;padding:4px 12px
 </section>
 
 <section id="stop">
-<h2>非常停止（会場に人が入った、矢が落ちたなど）</h2>
+<h2>非常停止（会場に人が入った、的が剥がれた、矢が垂れたなど）</h2>
 <p><b>非常停止のボタンは、リモコンの画面にあります。</b></p>
 <ol class="steps">
 <li><span class="b em">非常停止</span> を押します。5回鳴って時間が止まります。</li>
@@ -101,21 +118,7 @@ nav a{background:#fff;border:1px solid #ccc;border-radius:999px;padding:4px 12px
 <p class="note">団体戦の交互射ちでは本数は聞かれず、止まった残り時間から再開します。1射の秒数は、設定の「非常停止後の再開」で変えられます。</p>
 </section>
 
-<section id="remote">
-<h2>リモコン（もう1台のスマホで操作する）</h2>
-<ol class="steps">
-<li>表示する端末で <span class="b">設定</span> → <span class="b">リモコンをつなぐ</span> を押します。QRコードが出ます。</li>
-<li>操作するスマホのカメラで、そのQRコードを読み取ります。</li>
-<li>大きいボタンの画面が出たら、準備完了です。</li>
-</ol>
-<table>
-<tr><th><span class="b go">開始</span></th><td>始める・一時停止</td></tr>
-<tr><th><span class="b">戻る</span></th><td>今のエンドを最初に戻す（始める前に押すと、前のエンドへ）</td></tr>
-<tr><th><span class="b">スキップ</span></th><td>すぐ次へ進む</td></tr>
-<tr><th><span class="b em">非常停止</span></th><td>5回鳴らして止める</td></tr>
-</table>
-<p class="note">どちらの端末もインターネットが必要です。表示する端末は、タイマーを開いたままにしてください。</p>
-</section>
+
 
 <section id="trouble">
 <h2>困ったとき</h2>

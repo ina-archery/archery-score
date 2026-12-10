@@ -184,8 +184,12 @@ body.remote .rtop .rstat{padding:0;text-align:right;flex:1;font-size:11px}
 body:not(.m-T) .tmo{display:none!important}
 body.m-T .set .alt,body.m-T .set .nor{display:none!important}
 body.m-T .grp{display:none}
+.top #rmTop{white-space:nowrap;margin-left:auto;background:linear-gradient(180deg,#ff9a3c,#f0700a);color:#1a0d00;font-weight:800;font-size:15px;padding:8px 16px;box-shadow:0 4px 16px rgba(240,112,10,.45)}
+.top #gear{white-space:nowrap}
+.top #rmTop.on{background:#1f9d63;color:#fff;box-shadow:0 4px 16px rgba(31,157,99,.45)}
+#set #rmOn{width:100%;background:linear-gradient(180deg,#ff9a3c,#f0700a);color:#1a0d00;font-weight:800;font-size:20px;padding:18px;border:0;box-shadow:0 6px 18px rgba(240,112,10,.35)}
 </style></head><body>
-<div class="top"><a href="index.html">← 戻る</a><b></b><button type="button" id="gear">設定</button></div>
+<div class="top"><a href="index.html">← 戻る</a><b></b><button type="button" id="rmTop">📱 リモコン</button><button type="button" id="gear">設定</button></div>
 
 <div class="setview">
 <div class="rule">
@@ -760,4 +764,5 @@ setInterval(keepAwake,15000);
 setInterval(saveRun,1000); addEventListener('pagehide',saveRun); document.addEventListener('visibilitychange',saveRun);
 
 })();
-</script></body></html>
+</script>
+<script>(function(){var t=document.getElementById('rmTop'),off=document.getElementById('rmOff');function paint(){var on=off.style.display!=='none';t.textContent=on?'📱 接続中':'📱 リモコン';t.classList.toggle('on',on)}new MutationObserver(paint).observe(off,{attributes:true});paint();t.addEventListener('click',function(){if(!document.body.classList.contains('v-set'))document.getElementById('gear').click();var o=document.getElementById('rmOn');if(off.style.display==='none')o.click();setTimeout(function(){document.getElementById('rmSt').parentNode.scrollIntoView({block:'start'})},150)})})()</script></body></html>
