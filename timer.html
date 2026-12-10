@@ -100,7 +100,7 @@ body.remote .remoteview{display:flex;flex-direction:column;flex:1}
 body.remote .bar{grid-template-columns:1fr 1fr}body.remote .bar button.pri{grid-column:1/3}
 .bar button.emg{grid-column:1/3;background:#c62828;color:#fff;font-size:20px;padding:18px}
 #rGo.run{background:#2a2a30;color:#fff}
-body.v-run .top a{visibility:hidden;pointer-events:none}
+body:not(.remote) .setview{padding-bottom:calc(var(--hnav,0px) + 12px)}
 body.remote,body.remote.s-g,body.remote.s-y,body.remote.s-r{background:#000!important}
 body.remote .rbox,body.remote .logo{display:none}
 body.remote .remoteview{min-height:100vh;min-height:100dvh}
@@ -186,10 +186,12 @@ body.m-T .set .alt,body.m-T .set .nor{display:none!important}
 body.m-T .grp{display:none}
 .top #rmTop{white-space:nowrap;margin-left:auto;background:linear-gradient(180deg,#ff9a3c,#f0700a);color:#1a0d00;font-weight:800;font-size:15px;padding:8px 16px;box-shadow:0 4px 16px rgba(240,112,10,.45)}
 .top #gear{white-space:nowrap}
+.top a,.top button{white-space:nowrap}
+@media (max-width:360px){.top{gap:6px}.top a,.top button,.top #rmTop{font-size:12px;padding:7px 9px}}
 .top #rmTop.on{background:#1f9d63;color:#fff;box-shadow:0 4px 16px rgba(31,157,99,.45)}
 #set #rmOn{width:100%;background:linear-gradient(180deg,#ff9a3c,#f0700a);color:#1a0d00;font-weight:800;font-size:20px;padding:18px;border:0;box-shadow:0 6px 18px rgba(240,112,10,.35)}
 </style></head><body>
-<div class="top"><a href="index.html">← 戻る</a><b></b><button type="button" id="rmTop">📱 リモコン</button><button type="button" id="gear">設定</button></div>
+<div class="top"><a href="index.html" id="homeBtn">🏠 ホーム</a><b></b><button type="button" id="rmTop">📱 リモコン</button><button type="button" id="gear">設定</button></div>
 
 <div class="setview">
 <div class="rule">
@@ -319,7 +321,7 @@ body.m-T .grp{display:none}
 (function(){
 var $=function(i){return document.getElementById(i)};
 var mode=(function(){try{return localStorage.getItem('hasco_timer_mode')||'N'}catch(e){return 'N'}})();
-function fitVH(){ var h=(window.visualViewport?window.visualViewport.height:window.innerHeight); document.documentElement.style.setProperty('--vh',Math.floor(h)+'px'); document.documentElement.style.setProperty('--u',(h/100)+'px') }
+function fitVH(){ var h=(window.visualViewport?window.visualViewport.height:window.innerHeight); var nv=document.getElementById('hnav'); if(nv&&document.body&&!document.body.classList.contains('remote'))h-=nv.offsetHeight; document.documentElement.style.setProperty('--vh',Math.floor(h)+'px'); document.documentElement.style.setProperty('--u',(h/100)+'px') }
 fitVH(); window.addEventListener('resize',fitVH); window.addEventListener('orientationchange',function(){setTimeout(fitVH,200)}); if(window.visualViewport)window.visualViewport.addEventListener('resize',fitVH); setInterval(fitVH,1000);
 var RM={on:false,code:null,es:null,sig:'',last:0,timer:null};
 var tm={phase:'idle',cur:0,rem:[0,0],pr:0,running:false,endAt:0,end:1};
@@ -564,7 +566,7 @@ function toggle(){ if(emg){ if(needAsk())askUI(mxArrows(),esecv(),emgResume); el
 function resetSet(){ st.inPrep=false; st.running=false; st.done=false; st.brk=false; st.idx=0; st.remain=lim()*1000; wake(false); draw() }
 function nextSet(){ st.set++; resetSet() }
 function prevSet(){ if(st.set<=1)return; st.set--; resetSet() }
-function showView(v){ if(v==='set'){ if(st.running)pause(); if(sn.running)pauseN() } document.body.classList.remove('v-set','v-run'); document.body.classList.add('v-'+v); $('gear').textContent=v==='set'?'タイマー':'設定'; window.scrollTo(0,0) }
+function showView(v){ if(v==='set'){ if(st.running)pause(); if(sn.running)pauseN() } document.body.classList.remove('v-set','v-run'); document.body.classList.add('v-'+v); $('gear').textContent=v==='set'?'タイマーへ戻る':'設定'; window.scrollTo(0,0) }
 function curView(){return document.body.classList.contains('v-set')?'set':'run'}
 $('gear').addEventListener('click',function(){ showView(curView()==='set'?'run':'set') });
 $('toRun').addEventListener('click',function(){ showView('run') });
@@ -765,4 +767,6 @@ setInterval(saveRun,1000); addEventListener('pagehide',saveRun); document.addEve
 
 })();
 </script>
-<script>(function(){var t=document.getElementById('rmTop'),off=document.getElementById('rmOff');function paint(){var on=off.style.display!=='none';t.textContent=on?'📱 接続中':'📱 リモコン';t.classList.toggle('on',on)}new MutationObserver(paint).observe(off,{attributes:true});paint();t.addEventListener('click',function(){if(!document.body.classList.contains('v-set'))document.getElementById('gear').click();var o=document.getElementById('rmOn');if(off.style.display==='none')o.click();setTimeout(function(){document.getElementById('rmSt').parentNode.scrollIntoView({block:'start'})},150)})})()</script></body></html>
+<script>(function(){var t=document.getElementById('rmTop'),off=document.getElementById('rmOff');function paint(){var on=off.style.display!=='none';t.textContent=on?'📱 接続中':'📱 リモコン';t.classList.toggle('on',on)}new MutationObserver(paint).observe(off,{attributes:true});paint();t.addEventListener('click',function(){if(!document.body.classList.contains('v-set'))document.getElementById('gear').click();var o=document.getElementById('rmOn');if(off.style.display==='none')o.click();setTimeout(function(){document.getElementById('rmSt').parentNode.scrollIntoView({block:'start'})},150)})})()</script>
+<script src="hnav.js"></script>
+<script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#homeBtn,#hnav a');if(!a)return;var g=document.getElementById('go');if(g&&g.classList.contains('run')&&!confirm('タイマーが動いています。移ると一時停止します。よろしいですか？'))e.preventDefault()},true)</script></body></html>
