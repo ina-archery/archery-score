@@ -4,6 +4,7 @@
    Missing keys fall back to English, then to the Japanese text. */
 window.I18N=window.I18N||{};
 window.I18N.en={
+'タイマー':'Timer',
 '10 / 9の数':'10s / 9s',
 '10+Xの数':'10+X',
 '10の数':'10s',

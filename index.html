@@ -140,6 +140,8 @@ header h1,header small{max-width:680px;margin-left:auto;margin-right:auto}
 header h1{display:flex;align-items:center;gap:9px;font-size:1.12rem;font-weight:800;letter-spacing:.01em}
 header h1 .logo{flex:none;width:30px;height:30px;border-radius:9px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 80%,#fff),var(--accent));color:var(--on);display:grid;place-items:center;box-shadow:0 2px 8px color-mix(in srgb,var(--accent) 40%,transparent)}
 header h1 .logo svg{width:20px;height:20px}
+#tmrlink{margin-left:auto;flex:none;font-size:.82rem;font-weight:700;text-decoration:none;color:var(--on);background:var(--accent);border-radius:999px;padding:7px 12px;white-space:nowrap}
+#tmrlink::before{content:"⏱ "}
 header small{display:block;font-size:.78rem;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 main{padding-top:4px}
 .card{border:0;border-radius:var(--r);padding:14px;margin:0 0 12px;box-shadow:var(--sh)}
@@ -277,7 +279,7 @@ a{color:var(--accent)}
 </style>
 </head>
 <body>
-<header><h1><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg></span><span data-i18n="アーチェリー スコア記録"></span></h1><small id="sub"></small></header>
+<header><h1><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg></span><span data-i18n="アーチェリー スコア記録"></span><a id="tmrlink" href="timer.html" data-i18n="タイマー">タイマー</a></h1><small id="sub"></small></header>
 <main>
   <section id="v-rec" class="view on"></section>
   <section id="v-hist" class="view"></section>
