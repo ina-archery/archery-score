@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>アーチェリータイマーの使い方</title>
+<style>
+body{margin:0;background:#f4f4f4;color:#222;font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-size:16px;line-height:1.75}
+main{max-width:640px;margin:0 auto;padding:12px}
+h1{font-size:22px;margin:8px 0 4px;text-align:center}
+.lead{text-align:center;margin:0 0 12px;color:#555}
+section{background:#fff;border:1px solid #e0e0e0;border-radius:14px;padding:14px;margin-top:12px}
+h2{font-size:18px;margin:0 0 8px;border-left:6px solid #f58220;padding-left:10px;line-height:1.4}
+h3{font-size:16px;margin:14px 0 4px}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 12px 40px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:#f58220;color:#fff;font-weight:800;text-align:center;line-height:28px}
+.b{display:inline-block;border-radius:8px;padding:0 9px;background:#2b2b31;color:#fff;font-weight:700;font-size:14px;white-space:nowrap}
+.b.go{background:#f58220;color:#1a0d00}.b.em{background:#d32f2f}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{border-bottom:1px solid #e6e6e6;padding:8px 6px;text-align:left;vertical-align:top}
+th{white-space:nowrap}
+th small{font-weight:400;color:#555;font-size:12px;line-height:1.4;display:inline-block}
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-2px;margin-right:6px}
+.r{background:#e53935}.g{background:#2eae4f}.y{background:#f5c400}
+.note{font-size:14px;color:#666;margin:8px 0 0}
+a.back{display:block;text-align:center;background:#f58220;color:#fff;font-weight:700;text-decoration:none;border-radius:12px;padding:13px;margin:14px 0}
+nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+nav a{background:#fff;border:1px solid #ccc;border-radius:999px;padding:4px 12px;font-size:14px;color:#222;text-decoration:none}
+@media print{body{background:#fff;font-size:12px}nav,a.back{display:none}section{break-inside:avoid;margin-top:8px;padding:10px}}
+</style>
+</head>
+<body>
+<main>
+<h1>アーチェリータイマーの使い方</h1>
+<p class="lead">信号の色と合図の音で、行射の時間を計ります。</p>
+<nav><a href="#start">はじめて</a><a href="#color">色と音</a><a href="#btn">ボタン</a><a href="#alt">交互射</a><a href="#stop">非常停止</a><a href="#remote">リモコン</a><a href="#trouble">困ったとき</a></nav>
+
+<section id="start">
+<h2>はじめて使うとき（4つだけ）</h2>
+<ol class="steps">
+<li>右上の <span class="b">設定</span> を押します。</li>
+<li>上から <b>競技</b> と <b>形式</b> を選びます。<br>秒数と本数は自動で入ります。</li>
+<li><span class="b">タイマー</span>（右上）を押して、タイマー画面に戻ります。</li>
+<li><span class="b go">開始</span> を押します。あとは自動で進みます。</li>
+</ol>
+<p class="note">音が出るように、スマホの音量を上げてください。音は <b>設定</b> の「試し鳴らし」で確かめられます。</p>
+</section>
+
+<section id="color">
+<h2>色と音の意味</h2>
+<table>
+<tr><th><span class="dot r"></span>赤<br><small>ピ、ピー<br>（2回）</small></th><td><b>ウェイティング</b>。次に射つ人はシューティングラインに進みます。まだ射ちません。（はじめは10秒）</td></tr>
+<tr><th><span class="dot g"></span>緑<br><small>ピー<br>（1回）</small></th><td><b>行射開始</b>。射ち始めます。</td></tr>
+<tr><th><span class="dot y"></span>黄<br><small>音なし</small></th><td>残り30秒です。</td></tr>
+<tr><th><span class="dot r"></span>赤<br><small>ピー、ピー、ピー<br>（3回）</small></th><td><b>行射終了・矢取り</b>。射つのをやめて、全員が終わってから矢を取りに行きます。</td></tr>
+<tr><th><span class="dot r"></span>赤<br><small>5回以上</small></th><td><b>非常停止</b>。すぐに射つのをやめます。</td></tr>
+</table>
+<h3>立ちがあるとき（AB・CDなど）</h3>
+<p>ABの時間が終わると、ピ、ピーと鳴ってCDのウェイティングになります。全部の立ちが終わると、3回鳴って矢取りです。次のエンドは <span class="b go">次のエンド開始</span> を押します。</p>
+</section>
+
+<section id="btn">
+<h2>タイマー画面のボタン</h2>
+<table>
+<tr><th><span class="b go">開始</span></th><td>始めます。動いている間は「一時停止」になります。もう一度押すと続きから動きます。</td></tr>
+<tr><th><span class="b">スキップ</span></th><td>今の時間を終わらせて、すぐ次へ進みます。<b>確認は出ません。</b>全員が射ち終わったときに使います。</td></tr>
+<tr><th><span class="b">やり直す</span></th><td>今のエンド（セット）を最初からやり直します。</td></tr>
+<tr><th><span class="b">前へ戻る</span></th><td>前のエンド（セット）に戻ります。</td></tr>
+</table>
+</section>
+
+<section id="alt">
+<h2>交互射（こうごしゃ）</h2>
+<h3>個人戦</h3>
+<ul>
+<li>1射ごとに、射つ人が自動で替わります（1射20秒）。</li>
+<li>早く射ち終わったら <span class="b">スキップ</span> を押すと、すぐ相手の番になります。</li>
+<li>決まった本数が終わると、3回鳴って止まります。続きは画面の案内にしたがいます。</li>
+</ul>
+<h3>団体戦・ミックス団体戦</h3>
+<ul>
+<li>チームごとの持ち時間が減っていきます（団体120秒、ミックス80秒）。</li>
+<li>3射（ミックスは2射）したら <span class="b">スキップ</span> を押します。<br>自分のチームの時計が止まり、相手チームの時計が動きます。</li>
+<li>交代のときは、音は鳴りません。</li>
+<li>片方のチームの持ち時間がなくなると、3回鳴って相手チームの番になります。両方なくなると矢取りです。</li>
+<li>先に射つチームは、待機中に画面の上のチーム名の枠を押すと変えられます。</li>
+<li>シュートオフは、設定の「チームの持ち時間」を20秒にします。</li>
+</ul>
+</section>
+
+<section id="stop">
+<h2>非常停止（会場に人が入った、矢が落ちたなど）</h2>
+<p><b>非常停止のボタンは、リモコンの画面にあります。</b></p>
+<ol class="steps">
+<li><span class="b em">非常停止</span> を押します。5回鳴って時間が止まります。</li>
+<li>安全を確かめます。</li>
+<li><span class="b go">再開</span> を押します。<b>残り本数は何本ありますか？</b> と聞かれるので、本数を押します。</li>
+<li>1回鳴って、<b>本数×30秒</b>で再開します。終わると、続きに戻ります。</li>
+</ol>
+<p class="note">団体戦の交互射では本数は聞かれず、止まった残り時間から再開します。1射の秒数は、設定の「非常停止後の再開」で変えられます。</p>
+</section>
+
+<section id="remote">
+<h2>リモコン（もう1台のスマホで操作する）</h2>
+<ol class="steps">
+<li>表示する端末で <span class="b">設定</span> → <span class="b">リモコンをつなぐ</span> を押します。QRコードが出ます。</li>
+<li>操作するスマホのカメラで、そのQRコードを読み取ります。</li>
+<li>大きいボタンの画面が出たら、準備完了です。</li>
+</ol>
+<table>
+<tr><th><span class="b go">開始</span></th><td>始める・一時停止</td></tr>
+<tr><th><span class="b">戻る</span></th><td>今のエンドを最初に戻す（始める前に押すと、前のエンドへ）</td></tr>
+<tr><th><span class="b">スキップ</span></th><td>すぐ次へ進む</td></tr>
+<tr><th><span class="b em">非常停止</span></th><td>5回鳴らして止める</td></tr>
+</table>
+<p class="note">どちらの端末もインターネットが必要です。表示する端末は、タイマーを開いたままにしてください。</p>
+</section>
+
+<section id="trouble">
+<h2>困ったとき</h2>
+<table>
+<tr><th>音が出ない</th><td>音量を上げます。マナーモードを解除します。設定の「鳴らす」にチェックがあるか確かめます。</td></tr>
+<tr><th>画面が消える</th><td>端末の設定で、自動ロック（スリープ）を長くします。</td></tr>
+<tr><th>閉じてしまった</th><td>開き直すと、続きから（一時停止の状態で）出ます。</td></tr>
+<tr><th>最初に戻したい</th><td>設定の「初期設定に戻す」を押します。</td></tr>
+<tr><th>リモコンが効かない</th><td>両方の端末の電波を確かめて、もう一度QRコードを読み取ります。</td></tr>
+</table>
+<p class="note">秒数と合図は、全日本アーチェリー連盟の競技規則（2026–2027年版）に合わせています。クラウト、スキー、ランアーチェリーには対応していません。実際の大会では、審判員の指示と大会要項が優先です。</p>
+</section>
+
+<a class="back" href="timer.html">タイマーを開く</a>
+</main>
+</body>
+</html>
