@@ -197,6 +197,9 @@ nav{background:var(--card);background:color-mix(in srgb,var(--card) 84%,transpar
   border-top:1px solid var(--line);padding:4px 6px env(safe-area-inset-bottom)}
 nav button{background:transparent;color:var(--sub);min-height:58px;font-size:.7rem;font-weight:600;border-radius:14px;box-shadow:none}
 nav button.on{background:transparent;color:var(--accent);font-weight:800}
+/* 2026-12-10 ボタンが6個でも、せまいスマホで右端(設定)が切れないように */
+nav button{flex:1 1 0;min-width:0;padding-left:0;padding-right:0;white-space:nowrap;overflow:hidden}
+nav button span{width:min(56px,100%)}
 nav button span{display:flex;align-items:center;justify-content:center;width:56px;height:30px;margin:0 auto 2px;border-radius:15px;transition:background-color .2s}
 nav button.on span{background:var(--tint2)}
 nav button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
