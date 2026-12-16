@@ -206,7 +206,8 @@ function emptyRec(){
   var recent=DB.sessions.slice().sort(function(a,b){return b.created-a.created}).slice(0,3);
   if(recent.length){h+='<h2>'+t('最近の記録')+'</h2>'+recent.map(listItem).join('')}
   return h}
-function renderRec(){var S=curS(),el=$('#v-rec');
+function renderRec(){if(window.PRAC&&PRAC.render($('#v-rec')))return;renderRecNormal();if(window.PRAC)PRAC.tabs($('#v-rec'))}
+function renderRecNormal(){var S=curS(),el=$('#v-rec');
   if(!S){el.innerHTML=emptyRec();return}
   if(S.type==='match'){el.innerHTML=matchHTML(S);return}
   var st=stat(S),c=S.cur,H=S.halves[c.h],g=geom(H),mode=ui.mode||DB.set.mode,per=S.per,best=bestOf(S);
@@ -335,7 +336,7 @@ var ACT={
  resetDlg:function(){var d=$('#dlg');d.className='danger';d.innerHTML='<h2 style="color:var(--warn)">⚠ '+t('リセットしますか？')+'</h2><p>'+t('保存してある記録と予定が、すべて消えます。')+'</p><p class="note">'+t('先に「バックアップ保存」をしておくと、あとで元に戻せます。')+'</p><div class="row"><button class="pri" data-act="resetCancel">'+t('やめる')+'</button><button class="warn" data-act="resetNext">'+t('次へ')+'</button></div>';if(!d.open)d.showModal()},
  resetNext:function(){var d=$('#dlg');d.innerHTML='<h2 style="color:var(--warn)">⚠⚠ '+t('本当にリセットしますか？')+'</h2><p><b>'+t('記録 {0}件・予定 {1}件 が消えます。元に戻せません。',DB.sessions.length,DB.events.length)+'</b></p><div class="row"><button class="pri" data-act="resetCancel">'+t('やめる')+'</button><button class="warn" data-act="resetGo">'+t('完全にリセットする')+'</button></div>'},
  resetCancel:function(){var d=$('#dlg');d.close();d.className=''},
- resetGo:function(){DB.sessions=[];DB.events=[];DB.cur=null;ui.tgView=null;ui.calSel=null;save();var d=$('#dlg');d.close();d.className='';flash(t('リセットしました'));show('rec')},
+ resetGo:function(){DB.sessions=[];DB.events=[];DB.prac=[];DB.cur=null;ui.tgView=null;ui.calSel=null;save();var d=$('#dlg');d.close();d.className='';flash(t('リセットしました'));show('rec')},
  anaPur:function(b){ui.anaPur=b.dataset.v;render()},
  anaScope:function(b){ui.anaScope=b.dataset.v;render()},
  mKey:function(b){mKey(b.dataset.v)},
@@ -694,7 +695,7 @@ function renderSet(){var s=DB.set,h='';
   h+='<div class="card" style="margin-top:56px;border:2px solid var(--warn)"><h2 style="color:var(--warn)">'+t('リセット')+'</h2><p class="note">'+t('記録と予定をすべて消します（設定は残ります）。押しても、すぐには消えません。確認が2回出ます。')+'</p><div class="row"><button class="warn" data-act="resetDlg">'+t('リセットする…')+'</button></div></div><div style="height:40px"></div>';
   $('#v-set').innerHTML=h}
 $('#file').addEventListener('change',function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(String(r.result).replace(/^﻿/,''));if(!d.sessions)throw 0;
-    var ids={};DB.sessions.forEach(function(s){ids[s.id]=1});var n=0;d.sessions.forEach(function(s){if(!ids[s.id]){DB.sessions.push(s);n++}});var eids={};DB.events.forEach(function(e){eids[e.id]=1});(d.events||[]).forEach(function(e){if(!eids[e.id])DB.events.push(e)});save();flash(t('{0}件を追加しました',n));render()}catch(e){flash(t('読み込めませんでした'))}};r.readAsText(f);this.value=''});
+    var ids={};DB.sessions.forEach(function(s){ids[s.id]=1});var n=0;d.sessions.forEach(function(s){if(!ids[s.id]){DB.sessions.push(s);n++}});var eids={};DB.events.forEach(function(e){eids[e.id]=1});(d.events||[]).forEach(function(e){if(!eids[e.id])DB.events.push(e)});(d.prac||[]).forEach(function(p){DB.prac=DB.prac||[];var h=DB.prac.filter(function(q){return q.date===p.date})[0];if(!h){DB.prac.push(p);n++}else if(p.arrows.length>h.arrows.length){h.arrows=p.arrows;h.memo=p.memo;n++}});save();flash(t('{0}件を追加しました',n));render()}catch(e){flash(t('読み込めませんでした'))}};r.readAsText(f);this.value=''});
 var wl=null;function wake(){try{if(DB.set.wake&&navigator.wakeLock){navigator.wakeLock.request('screen').then(function(l){wl=l}).catch(function(){})}else if(wl){wl.release();wl=null}}catch(e){}}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')wake()});
 wake();
@@ -714,5 +715,5 @@ if('serviceWorker' in navigator&&!NATIVE&&/^https?:$/.test(location.protocol)){
 if(!DB.cur&&DB.sessions.length)DB.cur=DB.sessions[DB.sessions.length-1].id;
 show('rec');
 (function(){var lastL=isLand(),tm=null;function chk(){clearTimeout(tm);tm=setTimeout(function(){var n=isLand();if(n!==lastL){lastL=n;ui.scrollSbs=null;if(ui.view==='rec')render()}},150)}window.addEventListener('resize',chk);window.addEventListener('orientationchange',chk)})();
-window.__A={DB:function(){return DB},save:function(){save()},render:function(){render()},uiDlg:uiDlg,flash:flash,rl:rl,scoreAt:scoreAt,FACES:FACES,ROUNDS:ROUNDS,MKINDS:MKINDS,BOWS:BOWS,LANGS:LANGS,t:t,setLang:function(l){LANG=l;render()}};
+window.__A={faceSVG:faceSVG,DB:function(){return DB},save:function(){save()},render:function(){render()},uiDlg:uiDlg,flash:flash,rl:rl,scoreAt:scoreAt,FACES:FACES,ROUNDS:ROUNDS,MKINDS:MKINDS,BOWS:BOWS,LANGS:LANGS,t:t,setLang:function(l){LANG=l;render()}};
 })();
