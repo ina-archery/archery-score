@@ -105,7 +105,8 @@ function render(el){
       h+='<div class="chips" style="margin-top:8px">'+(land?'':'<button class="'+(st.side?'on':'')+'" data-p="side">'+t('表と的を左右に並べる')+'</button>')+'<button data-p="zreset"'+(zoomed(S.f)?'':' disabled')+'>'+t('全体に戻す')+'</button></div>'
         +'<p class="note">'+t('2本指で拡大・移動。押さえたまま指を動かすと丸を動かせて、離すと記録します。')+'</p>'
         +'<button data-p="key" data-v="M" style="width:100%">'+t('的外れ（M）')+'</button>'}
-    h+='<div class="row"><button data-p="undo"'+(isToday&&a.length?'':' disabled')+'>'+t('1本戻す')+'</button></div>'}
+    h+='<div class="row">'+(a.length&&!sel?'<button data-p="cm">💬 '+t('コメント')+'</button>':'')+'<button data-p="undo"'+(isToday&&a.length?'':' disabled')+'>'+t('1本戻す')+'</button></div>'}
+  if(a.length&&!sel)h+='<p class="note" style="margin-bottom:0">'+t('前の矢は、表のマスを押すとコメント・直しができます。')+'</p>';
   h+='</div>';
   if(a.length){var e=st.end>=0?st.end:Math.floor((a.length-1)/6);
     h+=groupCard(t('{0}回目の6射のグルーピング',e+1),a.slice(e*6,e*6+6));
@@ -115,6 +116,7 @@ function render(el){
     h+='<div class="card"><label>'+t('この日のメモ')+'</label><textarea data-pb="memo" rows="2">'+esc(day.memo||'')+'</textarea></div>'}
   h+=history();
   el.innerHTML=h;
+  var sub=document.getElementById('sub');if(sub)sub.innerHTML='<button type="button" id="pracBack">← '+t('通常の点取りに戻る')+'</button>';
   var sc=document.getElementById('pracScroll');if(sc){if(st.follow||top===null)sc.scrollTop=isToday?sc.scrollHeight:0;else sc.scrollTop=top;st.follow=false}
   bindTarget();return true}
 
@@ -174,6 +176,7 @@ el.addEventListener('click',function(ev){var b=ev.target.closest('[data-p]');if(
   else if(k==='cell'){if(!a[i])return;st.sel=st.sel===i?-1:i;st.end=Math.floor(i/6)}
   else if(k==='end'){if(a.length<=i*6)return;st.end=i}
   else if(k==='unsel'){st.sel=-1}
+  else if(k==='cm'){var last=a[a.length-1];if(!last)return;A.uiDlg({msg:t('{0}本目',a.length)+'　'+lab(last)+'　'+t('この矢のコメント'),input:{value:last.c||''},onOk:function(v){v=String(v||'').trim();if(v)last.c=v;else delete last.c;A.save();A.render()}});return}
   else if(k==='undo'){a.pop();st.sel=-1;st.end=-1;st.follow=true;A.save()}
   else if(k==='del'){var n=st.sel;A.uiDlg({msg:t('{0}本目を消しますか？（後の矢は1つずつ前に詰まります）',n+1),onOk:function(){a.splice(n,1);st.sel=-1;A.save();A.render()}});return}
   else if(k==='day'){st.date=b.dataset.v===today()?null:b.dataset.v;st.sel=-1;st.end=-1;A.render();window.scrollTo(0,0);return}
@@ -186,10 +189,12 @@ el.addEventListener('change',function(ev){var e=ev.target;
   if(e.dataset.pb==='memo'){var d=find(viewDate());if(d){d.memo=e.value;A.save()}return}
   setting()[e.dataset.pb]=e.value;A.save();if(e.dataset.pb==='f')A.render()});
 window.addEventListener('resize',function(){var l=isLand();if(l!==st.land){st.land=l;if(st.on)A.render()}});
+document.addEventListener('click',function(ev){if(!ev.target.closest('#pracBack'))return;st.on=false;st.sel=-1;st.end=-1;st.date=null;keep();A.render();window.scrollTo(0,0)});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&st.on){A.render()}});
 
 var css=document.createElement('style');
-css.textContent='.pracScroll{max-height:42vh;overflow-y:auto;margin-bottom:8px;border-radius:12px;-webkit-overflow-scrolling:touch}'
+css.textContent='#pracBack{font:inherit;font-weight:700;color:var(--on);background:var(--accent);border:0;border-radius:999px;padding:8px 16px;min-height:0;margin:4px 0 0;width:auto;cursor:pointer}'
+ +'.pracScroll{max-height:42vh;overflow-y:auto;margin-bottom:8px;border-radius:12px;-webkit-overflow-scrolling:touch}'
  +'table.pracT{overflow:visible;border-collapse:separate;border-spacing:0;box-shadow:none}table.pracT th,table.pracT td{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}'
  +'table.pracT thead th{position:sticky;top:0;z-index:1}table.pracT tr.es>th,table.pracT tr.es>td{border-top:3px solid var(--sub)}table.pracT td.tot small{display:block;font-weight:600;color:var(--sub);font-size:.65rem;line-height:1.1}'
  +'table.pracT tr.p36 td{background:var(--tint2);font-size:.85rem}td.pracOn{outline:3px solid var(--sel);outline-offset:-3px}td.c{position:relative}.pracC{position:absolute;right:3px;top:1px;font-size:.5rem;font-style:normal;color:#e67e00;text-shadow:0 0 2px #fff}'
