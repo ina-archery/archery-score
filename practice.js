@@ -84,13 +84,25 @@ function history(){
     return '<div class="li"><div class="m" data-p="day" data-v="'+d.date+'"><b>'+d.date+(d.date===today()?'（'+t('今日')+'）':'')+'　'+s.n+t('本')+'</b><div>'+t('ヒット')+' '+s.hit+' ・ '+s.pts+t('点')+' ・ '+t('平均')+' '+f2(s.avg)+'</div></div></div>'}).join('');
   if(L.length>7&&!st.allDays)h+='<button data-p="all">'+t('すべての日を見る')+'</button>';
   return h+'</div></div>'}
+function guide(){
+  var items=[
+    [t('入力'),t('「点数ボタン」を押すか、「的をタップ」で矢の位置を入れます。何本でも続けて記録できます。')],
+    [t('的の操作'),t('2本指で拡大。押さえたまま動かして位置を合わせ、指を離すと記録します。')],
+    [t('表'),t('6射ごとの合計と、累計の本数・点数が出ます。「表と的を左右に並べる」もできます。')],
+    [t('直す'),t('表のマスを押すと、書き換え・削除ができます。「1本戻す」は最後の矢を消します。')],
+    [t('コメント'),t('直前の矢は「コメント」。前の矢は表のマスを押します。的の矢は「的の矢にコメント」を押してから矢の印を押します。')],
+    [t('まとめ'),t('本数・ヒット・36射換算、グルーピング、1日の最高本数と平均本数が見られます。')],
+    [t('日付'),t('日付が変わると、次の矢は新しい日の記録になります。')],
+    [t('戻る'),t('上の「通常の点取りに戻る」を押します。')]];
+  return '<div class="card"><p style="margin:0;font-weight:700;line-height:1.6">'+t('点取りの前・合間・後の射を、すべて記録するためのスコアノートです。本数カウントもできます。')+'</p>'
+    +'<details class="pracHelp"'+(st.help?' open':'')+'><summary>📖 '+t('使い方')+'</summary>'+items.map(function(x){return '<p><b>'+x[0]+'</b><br>'+x[1]+'</p>'}).join('')+'</details></div>'}
 function tabs(){return '<div class="tabs"><button class="'+(!st.on?'on':'')+'" data-p="mode" data-v="0">'+t('通常の点取り')+'</button><button class="'+(st.on?'on':'')+'" data-p="mode" data-v="1">'+t('無制限点取り')+'</button></div>'}
 function render(el){
   if(!st.on)return false;
   var S=setting(),date=viewDate(),day=find(date),a=day?day.arrows:[],q=sum(a),isToday=date===today();
   var sel=st.sel>=0?a[st.sel]:null;if(!sel)st.sel=-1;
   var old=document.getElementById('pracScroll'),top=old?old.scrollTop:null;
-  var h=tabs();
+  var h=tabs()+guide();
   h+='<div class="card sum"><div class="grand"><small>'+(isToday?t('今日の本数'):date)+'</small><b>'+q.n+'</b><small>'+t('本')+'</small></div>'
     +'<div><small>'+t('ヒット')+'</small><b>'+q.hit+'</b></div><div><small>'+t('合計点')+'</small><b>'+q.pts+'</b></div><div><small>'+t('平均/矢')+'</small><b>'+f2(q.avg)+'</b></div><div><small>'+t('36射換算')+'</small><b>'+(q.n?Math.round(q.avg*36):'―')+'</b></div></div>';
   if(!isToday)h+='<div class="card"><p class="note" style="margin:0 0 8px">'+t('この日の点取りは終了しています（直しはできます）。')+'</p><button class="pri" data-p="today" style="width:100%">'+t('今日の点取りへ')+'</button></div>';
@@ -190,6 +202,7 @@ el.addEventListener('click',function(ev){var gw=ev.target.closest('.pracG[data-f
   else if(k==='today'){st.date=null;st.sel=-1;st.end=-1;st.follow=true}
   else if(k==='all'){st.allDays=true}
   A.render()});
+el.addEventListener('toggle',function(ev){if(ev.target.classList&&ev.target.classList.contains('pracHelp'))st.help=ev.target.open},true);
 el.addEventListener('change',function(ev){var e=ev.target;
   if(e.id==='pracCm'){var day=find(viewDate()),a=day&&day.arrows[st.sel];if(a){a.c=e.value.trim();if(!a.c)delete a.c;A.save()}return}
   if(!e.dataset.pb)return;
@@ -200,7 +213,8 @@ document.addEventListener('click',function(ev){if(!ev.target.closest('#pracBack'
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&st.on){A.render()}});
 
 var css=document.createElement('style');
-css.textContent='#pracBack{font:inherit;font-weight:700;color:var(--on);background:var(--accent);border:0;border-radius:999px;padding:8px 16px;min-height:0;margin:4px 0 0;width:auto;cursor:pointer}'
+css.textContent='.pracHelp summary{cursor:pointer;font-weight:700;color:var(--accent);padding:10px 0 2px}.pracHelp p{margin:8px 0;font-size:.85rem;line-height:1.6}'
+ +'#pracBack{font:inherit;font-weight:700;color:var(--on);background:var(--accent);border:0;border-radius:999px;padding:8px 16px;min-height:0;margin:4px 0 0;width:auto;cursor:pointer}'
  +'.pracScroll{max-height:42vh;overflow-y:auto;margin-bottom:8px;border-radius:12px;-webkit-overflow-scrolling:touch}'
  +'table.pracT{overflow:visible;border-collapse:separate;border-spacing:0;box-shadow:none}table.pracT th,table.pracT td{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}'
  +'table.pracT thead th{position:sticky;top:0;z-index:1}table.pracT tr.es>th,table.pracT tr.es>td{border-top:3px solid var(--sub)}table.pracT td.tot small{display:block;font-weight:600;color:var(--sub);font-size:.65rem;line-height:1.1}'
