@@ -7,8 +7,8 @@ var A=window.__A;if(!A)return;
 var t=A.t,FACES=A.FACES;
 var LIST=['122','80','80-6','60','60c','40','40c'];
 var st={on:false,date:null,sel:-1,end:-1,tab:'pad',view:'card'};
-try{st.on=localStorage.getItem('archery_prac_on')==='1';st.tab=localStorage.getItem('archery_prac_tab')||'pad'}catch(e){}
-function keep(){try{localStorage.setItem('archery_prac_on',st.on?'1':'0');localStorage.setItem('archery_prac_tab',st.tab)}catch(e){}}
+try{st.on=localStorage.getItem('archery_prac_on')==='1';st.side=localStorage.getItem('archery_prac_side')==='1';st.tab=localStorage.getItem('archery_prac_tab')||'pad'}catch(e){}
+function keep(){try{localStorage.setItem('archery_prac_on',st.on?'1':'0');localStorage.setItem('archery_prac_tab',st.tab);localStorage.setItem('archery_prac_side',st.side?'1':'0')}catch(e){}}
 function db(){var d=A.DB();if(!d.prac)d.prac=[];return d}
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -89,15 +89,21 @@ function render(el){
   h+='<div class="card sum"><div class="grand"><small>'+(isToday?t('今日の本数'):date)+'</small><b>'+q.n+'</b><small>'+t('本')+'</small></div>'
     +'<div><small>'+t('ヒット')+'</small><b>'+q.hit+'</b></div><div><small>'+t('合計点')+'</small><b>'+q.pts+'</b></div><div><small>'+t('平均/矢')+'</small><b>'+f2(q.avg)+'</b></div><div><small>'+t('36射換算')+'</small><b>'+(q.n?Math.round(q.avg*36):'―')+'</b></div></div>';
   if(!isToday)h+='<div class="card"><p class="note" style="margin:0 0 8px">'+t('この日の点取りは終了しています（直しはできます）。')+'</p><button class="pri" data-p="today" style="width:100%">'+t('今日の点取りへ')+'</button></div>';
-  h+='<div class="card">'+table(day);
+  var input=isToday||!!sel,land=isLand(),side=input&&st.tab==='tg'&&(st.side||land),tbl=table(day);
+  h+='<div class="card">'+(side?'':tbl);
   if(sel){h+='<div class="now">'+t('{0}本目',st.sel+1)+' <span>'+t('（{0}を書き換え）',lab(sel))+'</span></div><input id="pracCm" maxlength="100" placeholder="'+t('この矢のコメント')+'" value="'+esc(sel.c||'')+'">'
       +'<div class="row"><button data-p="del">'+t('この矢を消す')+'</button><button class="pri" data-p="unsel">'+t('閉じる')+'</button></div>'}
-  if(isToday||sel){
+  if(input){
     h+='<div class="grid2"><div><label>'+t('標的面')+'</label><select data-pb="f">'+LIST.map(function(k){return '<option value="'+k+'"'+(S.f===k?' selected':'')+'>'+t(FACES[k].l)+'</option>'}).join('')+'</select></div><div><label>'+t('距離')+'</label><input data-pb="d" value="'+esc(S.d)+'"></div></div>'
       +'<div class="tabs" style="margin-top:8px"><button class="'+(st.tab==='pad'?'on':'')+'" data-p="tab" data-v="pad">'+t('点数ボタン')+'</button><button class="'+(st.tab==='tg'?'on':'')+'" data-p="tab" data-v="tg">'+t('的をタップ')+'</button></div>';
     if(st.tab==='pad')h+=pad(S.f);
-    else{var F=FACES[S.f],s6=a.slice(Math.floor(Math.max(0,a.length-1)/6)*6).filter(function(p){return p.px!=null&&p.f===S.f});if(a.length%6===0)s6=[];
-      h+='<div class="pracIn">'+svg(S.f,dots(F,s6,arrowR(F)),'pracTarget')+'</div><p class="note">'+t('押さえたまま動かすと位置を合わせられます。指を離すと記録します。')+'</p>'
+    else{var F=FACES[S.f],at=st.sel>=0?st.sel:a.length-1,s6=at<0?[]:a.slice(Math.floor(at/6)*6,Math.floor(at/6)*6+6).filter(function(p){return p.px!=null&&p.f===S.f});
+      var marks=dots(F,s6,arrowR(F));
+      if(s6.length&&st.sel<0){var last=s6[s6.length-1];marks+='<circle cx="'+last.px+'" cy="'+last.py+'" r="'+(arrowR(F)*1.5)+'" fill="none" stroke="#e67e00" stroke-width="'+(arrowR(F)*0.35)+'"/>'}
+      var tg='<div class="pracIn">'+svg(S.f,marks,'pracTarget').replace(/viewBox="[^"]*"/,'viewBox="'+view(S.f).join(' ')+'"')+'</div>';
+      h+=side?'<div class="pracSbs"><div class="pracL">'+tbl+'</div><div class="pracR">'+tg+'</div></div>':tg;
+      h+='<div class="chips" style="margin-top:8px">'+(land?'':'<button class="'+(st.side?'on':'')+'" data-p="side">'+t('表と的を左右に並べる')+'</button>')+'<button data-p="zreset"'+(zoomed(S.f)?'':' disabled')+'>'+t('全体に戻す')+'</button></div>'
+        +'<p class="note">'+t('2本指で拡大・移動。押さえたまま指を動かすと丸を動かせて、離すと記録します。')+'</p>'
         +'<button data-p="key" data-v="M" style="width:100%">'+t('的外れ（M）')+'</button>'}
     h+='<div class="row"><button data-p="undo"'+(isToday&&a.length?'':' disabled')+'>'+t('1本戻す')+'</button></div>'}
   h+='</div>';
@@ -112,23 +118,58 @@ function render(el){
   var sc=document.getElementById('pracScroll');if(sc){if(st.follow||top===null)sc.scrollTop=isToday?sc.scrollHeight:0;else sc.scrollTop=top;st.follow=false}
   bindTarget();return true}
 
-/* ---------- 的のタップ ---------- */
-function bindTarget(){var g=document.getElementById('pracTarget');if(!g)return;
-  var mark=null;
-  function pos(ev){var p=g.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY-(ev.pointerType==='touch'?30:0);return p.matrixTransform(g.getScreenCTM().inverse())}
-  function draw(p){var F=FACES[setting().f],r=arrowR(F);if(!mark){mark=document.createElementNS('http://www.w3.org/2000/svg','circle');mark.setAttribute('r',r);mark.setAttribute('fill','#fff');mark.setAttribute('fill-opacity','.5');mark.setAttribute('stroke','#e67e00');mark.setAttribute('stroke-width',r*0.35);g.appendChild(mark)}mark.setAttribute('cx',p.x);mark.setAttribute('cy',p.y)}
-  var down=false;
-  g.addEventListener('pointerdown',function(ev){down=true;try{g.setPointerCapture(ev.pointerId)}catch(e){}draw(pos(ev));ev.preventDefault()});
-  g.addEventListener('pointermove',function(ev){if(down)draw(pos(ev))});
-  g.addEventListener('pointercancel',function(){down=false;if(mark){mark.remove();mark=null}});
-  g.addEventListener('pointerup',function(ev){if(!down)return;down=false;var p=pos(ev),f=setting().f,F=FACES[f],n=A.scoreAt(F,p.x,p.y,arrowR(F));
-    add({s:n.s,x:n.x,px:Math.round(p.x*100)/100,py:Math.round(p.y*100)/100,f:f})})}
+/* ---------- 的のタッチ入力（通常の点取りと同じ操作：押さえて微調整・2本指で拡大） ---------- */
+var zm=null;   // {f, v:[x,y,w,h]} 拡大中の表示範囲。矢を入れても保つ
+var tp={p:{},v0:null,q0:null,d0:1,moved:false,pinch:false,drag:false,timer:null};
+var NS='http://www.w3.org/2000/svg';
+function view(f){return zm&&zm.f===f?zm.v:faceBox(FACES[f])}
+function zoomed(f){return view(f)[2]<faceBox(FACES[f])[2]-0.01}
+function setView(g,v){var f=setting().f,B=faceBox(FACES[f]),w=Math.max(B[2]/6,Math.min(B[2],v[2])),h=w*B[3]/B[2],x=Math.max(B[0],Math.min(B[0]+B[2]-w,v[0])),y=Math.max(B[1],Math.min(B[1]+B[3]-h,v[1]));
+  zm={f:f,v:[x,y,w,h]};g.setAttribute('viewBox',zm.v.join(' '));var b=document.querySelector('[data-p=zreset]');if(b)b.disabled=!zoomed(f)}
+function getView(g){return g.getAttribute('viewBox').split(' ').map(Number)}
+function svgPt(ev,g){var p=g.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(g.getScreenCTM().inverse())}
+function preview(ev,g){var F=FACES[setting().f],p=svgPt(ev,g),r=arrowR(F),n=A.scoreAt(F,p.x,p.y,r),c=g.querySelector('#pvc2'),tx=g.querySelector('#pvt2');
+  if(!c){c=document.createElementNS(NS,'circle');c.id='pvc2';c.setAttribute('pointer-events','none');g.appendChild(c);tx=document.createElementNS(NS,'text');tx.id='pvt2';tx.setAttribute('pointer-events','none');g.appendChild(tx)}
+  c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);c.setAttribute('r',r);c.setAttribute('fill','#fff');c.setAttribute('fill-opacity','0.4');c.setAttribute('stroke','#e67e00');c.setAttribute('stroke-width',r*0.38);
+  var v=getView(g),k=v[2]/g.getBoundingClientRect().width,off=48*k,fs=30*k,ty=p.y-off;if(ty-fs<v[1])ty=p.y+off+fs;
+  var at={x:p.x,y:ty,'text-anchor':'middle','font-size':fs,'font-weight':'bold',fill:'#000',stroke:'#fff','stroke-width':fs*0.18,'paint-order':'stroke'};for(var q in at)tx.setAttribute(q,at[q]);
+  tx.textContent=n.s===0?'M':(n.x?'X':n.s)}
+function previewHide(g){var c=g.querySelector('#pvc2'),x=g.querySelector('#pvt2');if(c)c.remove();if(x)x.remove()}
+function place(ev,g){var rc=g.getBoundingClientRect();if(!(ev.clientX>=rc.left&&ev.clientX<=rc.right&&ev.clientY>=rc.top&&ev.clientY<=rc.bottom))return;
+  var f=setting().f,p=svgPt(ev,g),n=A.scoreAt(FACES[f],p.x,p.y,arrowR(FACES[f]));
+  add({s:n.s,x:n.x,px:Math.round(p.x*10)/10,py:Math.round(p.y*10)/10,f:f})}
+function bindTarget(){var g=document.getElementById('pracTarget');if(!g)return;tp.p={};clearTimeout(tp.timer);
+  g.addEventListener('pointerdown',function(ev){tp.p[ev.pointerId]={x:ev.clientX,y:ev.clientY,sx:ev.clientX,sy:ev.clientY};try{g.setPointerCapture(ev.pointerId)}catch(e){}
+    var n=Object.keys(tp.p).length;clearTimeout(tp.timer);
+    if(n===1){tp.moved=false;tp.pinch=false;tp.drag=false;tp.v0=getView(g);preview(ev,g);
+      if(ev.pointerType==='touch')tp.timer=setTimeout(function(){if(Object.keys(tp.p).length===1&&!tp.moved)tp.drag=true},170);
+      else{tp.drag=true;ev.preventDefault()}}
+    else{tp.pinch=true;tp.moved=true;tp.drag=false;previewHide(g);
+      var k=Object.keys(tp.p),a=tp.p[k[0]],b=tp.p[k[1]];tp.d0=Math.hypot(a.x-b.x,a.y-b.y)||1;tp.v0=getView(g);tp.q0=svgPt({clientX:(a.x+b.x)/2,clientY:(a.y+b.y)/2},g)}});
+  g.addEventListener('pointermove',function(ev){var P=tp.p[ev.pointerId];if(!P)return;P.x=ev.clientX;P.y=ev.clientY;
+    var k=Object.keys(tp.p),rc=g.getBoundingClientRect();
+    if(k.length>=2&&tp.pinch){ev.preventDefault();var a=tp.p[k[0]],b=tp.p[k[1]],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2,w=tp.v0[2]/(d/tp.d0),h=w*tp.v0[3]/tp.v0[2];
+      setView(g,[tp.q0.x-(mx-rc.left)/rc.width*w,tp.q0.y-(my-rc.top)/rc.height*h,w,h]);return}
+    if(tp.drag){ev.preventDefault();tp.moved=true;preview(ev,g);return}
+    if(!tp.moved&&(Math.abs(ev.clientX-P.sx)>8||Math.abs(ev.clientY-P.sy)>8)){tp.moved=true;clearTimeout(tp.timer);previewHide(g)}
+    if(tp.moved&&zoomed(setting().f)&&k.length===1&&Math.abs(ev.clientX-P.sx)>Math.abs(ev.clientY-P.sy)){ev.preventDefault();var v=tp.v0;setView(g,[v[0]-(ev.clientX-P.sx)/rc.width*v[2],v[1],v[2],v[3]])}});
+  g.addEventListener('touchmove',function(ev){if((tp.drag||tp.pinch)&&ev.cancelable)ev.preventDefault()},{passive:false});
+  g.addEventListener('pointerup',function(ev){if(!tp.p[ev.pointerId])return;clearTimeout(tp.timer);
+    var last=Object.keys(tp.p).length===1,drag=tp.drag;delete tp.p[ev.pointerId];
+    if(last){previewHide(g);tp.drag=false;var ok=drag||(!tp.moved&&!tp.pinch);tp.pinch=false;if(ok)place(ev,g)}
+    else{tp.moved=true;tp.v0=getView(g);var k=Object.keys(tp.p)[0];tp.p[k].sx=tp.p[k].x;tp.p[k].sy=tp.p[k].y}});
+  g.addEventListener('pointercancel',function(ev){clearTimeout(tp.timer);delete tp.p[ev.pointerId];tp.moved=true;tp.drag=false;previewHide(g);if(!Object.keys(tp.p).length)tp.pinch=false});
+  g.addEventListener('wheel',function(ev){ev.preventDefault();var v=getView(g),q=svgPt(ev,g),rc=g.getBoundingClientRect(),k=ev.deltaY<0?0.8:1.25,w=v[2]*k,h=v[3]*k;
+    setView(g,[q.x-(ev.clientX-rc.left)/rc.width*w,q.y-(ev.clientY-rc.top)/rc.height*h,w,h])},{passive:false})}
+function isLand(){try{return window.matchMedia('(orientation:landscape) and (max-height:600px)').matches}catch(e){return false}}
 
 /* ---------- 操作 ---------- */
 var el=document.getElementById('v-rec');
 el.addEventListener('click',function(ev){var b=ev.target.closest('[data-p]');if(!b)return;var k=b.dataset.p,i=+b.dataset.i,day=find(viewDate()),a=day?day.arrows:[];
   if(k==='mode'){st.on=b.dataset.v==='1';st.sel=-1;st.end=-1;st.date=null;keep()}
   else if(k==='tab'){st.tab=b.dataset.v;keep()}
+  else if(k==='side'){st.side=!st.side;st.follow=true;keep()}
+  else if(k==='zreset'){zm=null}
   else if(k==='key'){var v=b.dataset.v;add(v==='M'?{s:0,x:false}:(v==='X'?{s:10,x:true}:{s:+v,x:false}));return}
   else if(k==='cell'){if(!a[i])return;st.sel=st.sel===i?-1:i;st.end=Math.floor(i/6)}
   else if(k==='end'){if(a.length<=i*6)return;st.end=i}
@@ -144,6 +185,7 @@ el.addEventListener('change',function(ev){var e=ev.target;
   if(!e.dataset.pb)return;
   if(e.dataset.pb==='memo'){var d=find(viewDate());if(d){d.memo=e.value;A.save()}return}
   setting()[e.dataset.pb]=e.value;A.save();if(e.dataset.pb==='f')A.render()});
+window.addEventListener('resize',function(){var l=isLand();if(l!==st.land){st.land=l;if(st.on)A.render()}});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&st.on){A.render()}});
 
 var css=document.createElement('style');
@@ -151,7 +193,9 @@ css.textContent='.pracScroll{max-height:42vh;overflow-y:auto;margin-bottom:8px;b
  +'table.pracT{overflow:visible;border-collapse:separate;border-spacing:0;box-shadow:none}table.pracT th,table.pracT td{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}'
  +'table.pracT thead th{position:sticky;top:0;z-index:1}table.pracT tr.es>th,table.pracT tr.es>td{border-top:3px solid var(--sub)}table.pracT td.tot small{display:block;font-weight:600;color:var(--sub);font-size:.65rem;line-height:1.1}'
  +'table.pracT tr.p36 td{background:var(--tint2);font-size:.85rem}td.pracOn{outline:3px solid var(--sel);outline-offset:-3px}td.c{position:relative}.pracC{position:absolute;right:3px;top:1px;font-size:.5rem;font-style:normal;color:#e67e00;text-shadow:0 0 2px #fff}'
- +'svg.pracTg{width:100%;max-width:420px;height:auto;display:block;margin:0 auto}.pracG svg.pracTg{max-width:300px}svg#pracTarget{touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}';
+ +'.pracSbs{display:flex;gap:6px;align-items:flex-start}.pracL{flex:0 0 40%;min-width:0}.pracR{flex:1;min-width:0}.pracL .pracScroll{max-height:62vh;margin:0}.pracL table.pracT td.c{font-size:.8rem}.pracL table.pracT th{font-size:.54rem}.pracL table.pracT td.tot{font-size:.72rem}.pracL td.tot small{font-size:.5rem}.pracL tr.p36 td{font-size:.62rem}'
+ +'@media (orientation:landscape) and (max-height:600px){.pracSbs svg#pracTarget{max-height:calc(100vh - 130px)}}'
+ +'svg.pracTg{width:100%;max-width:520px;max-height:76vh;height:auto;display:block;margin:0 auto}.pracG svg.pracTg{max-width:300px}svg#pracTarget{touch-action:pan-y;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;cursor:crosshair}';
 document.head.appendChild(css);
 window.PRAC={render:render,tabs:function(el){el.insertAdjacentHTML('afterbegin',tabs())}};
 A.render();
