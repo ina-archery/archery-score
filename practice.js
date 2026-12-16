@@ -33,6 +33,11 @@ function add(o){
   try{if(db().set.vib&&navigator.vibrate)navigator.vibrate(15)}catch(e){}
   A.save();A.render()}
 
+function comment(i){var day=find(viewDate()),p=day&&day.arrows[i];if(!p)return;
+  A.uiDlg({msg:t('{0}本目',i+1)+'　'+lab(p)+'　'+t('この矢のコメント'),input:{value:p.c||''},onOk:function(v){v=String(v||'').trim();if(v)p.c=v;else delete p.c;A.save();A.render()}})}
+function nearest(ev,g,from,to,f){var day=find(viewDate());if(!day)return -1;var q=g.createSVGPoint();q.x=ev.clientX;q.y=ev.clientY;var m=q.matrixTransform(g.getScreenCTM().inverse()),lim=26*g.viewBox.baseVal.width/g.getBoundingClientRect().width,best=-1;
+  for(var i=from;i<Math.min(to,day.arrows.length);i++){var p=day.arrows[i];if(p.px==null||p.f!==f)continue;var d=Math.hypot(p.px-m.x,p.py-m.y);if(d<=lim){lim=d;best=i}}return best}
+
 /* ---------- グルーピング ---------- */
 function group(list){
   var P=list.filter(function(a){return a&&a.px!=null});if(P.length<2)return null;
@@ -45,13 +50,13 @@ function offTxt(g){var h=Math.abs(g.cx)<0.5?'':t(g.cx>0?'右':'左')+' '+f1(Math
 function faceBox(F){var R=(11-F.min)*F.rw,m=R*0.08;return [-R-m,-R-m,2*(R+m),2*(R+m)]}
 function svg(f,marks,id){var F=FACES[f]||FACES['122'];
   return '<svg'+(id?' id="'+id+'"':'')+' class="pracTg" viewBox="'+faceBox(F).join(' ')+'">'+A.faceSVG(F,0,0)+marks+'</svg>'}
-function dots(F,P,r){return P.map(function(p){return '<circle cx="'+p.px+'" cy="'+p.py+'" r="'+r+'" fill="#9b59b6" stroke="#fff" stroke-width="'+(r*0.3)+'"/>'}).join('')}
-function groupCard(title,list){
+function dots(F,P,r){return P.map(function(p){return '<circle cx="'+p.px+'" cy="'+p.py+'" r="'+r+'" fill="'+(p.c?'#ff8c00':'#9b59b6')+'" stroke="#fff" stroke-width="'+(r*0.3)+'"/>'}).join('')}
+function groupCard(title,list,from){
   var g=group(list);if(!g)return '<div class="card"><h2>'+title+'</h2><p class="note" style="margin:0">'+t('的をタップして入力した矢が2本以上あると、まとまりを表示します。')+'</p></div>';
   var F=FACES[g.f],r=arrowR(F)*0.9,w=F.rw*0.12;
   var m=dots(F,g.P,r)+'<circle cx="'+g.cx+'" cy="'+g.cy+'" r="'+Math.max(g.mean,r)+'" fill="none" stroke="#00c853" stroke-width="'+(w*1.6)+'" stroke-dasharray="'+(w*4)+' '+(w*2)+'"/>'
     +'<path d="M'+(g.cx-r*1.6)+' '+g.cy+'H'+(g.cx+r*1.6)+'M'+g.cx+' '+(g.cy-r*1.6)+'V'+(g.cy+r*1.6)+'" stroke="#00c853" stroke-width="'+(w*2)+'"/>';
-  return '<div class="card"><h2>'+title+'</h2><div class="pracG">'+svg(g.f,m)+'</div>'
+  return '<div class="card"><h2>'+title+'</h2><div class="pracG" data-from="'+from+'" data-to="'+(from+list.length)+'" data-f="'+g.f+'">'+svg(g.f,m)+'</div><p class="note" style="text-align:center;margin:4px 0">'+t('矢の印を押すとコメントできます。')+'</p>'
     +'<div class="stat"><div><small>'+t('中心のずれ')+'</small><b style="font-size:.9rem">'+offTxt(g)+'</b></div><div><small>'+t('ばらつき（平均）')+'</small><b>'+f1(g.mean)+'cm</b></div><div><small>'+t('最大の開き')+'</small><b>'+f1(g.max)+'cm</b></div></div>'
     +'<p class="note">'+t('位置のある{0}本で計算',g.n)+'</p></div>'}
 
@@ -102,15 +107,15 @@ function render(el){
       if(s6.length&&st.sel<0){var last=s6[s6.length-1];marks+='<circle cx="'+last.px+'" cy="'+last.py+'" r="'+(arrowR(F)*1.5)+'" fill="none" stroke="#e67e00" stroke-width="'+(arrowR(F)*0.35)+'"/>'}
       var tg='<div class="pracIn">'+svg(S.f,marks,'pracTarget').replace(/viewBox="[^"]*"/,'viewBox="'+view(S.f).join(' ')+'"')+'</div>';
       h+=side?'<div class="pracSbs"><div class="pracL">'+tbl+'</div><div class="pracR">'+tg+'</div></div>':tg;
-      h+='<div class="chips" style="margin-top:8px">'+(land?'':'<button class="'+(st.side?'on':'')+'" data-p="side">'+t('表と的を左右に並べる')+'</button>')+'<button data-p="zreset"'+(zoomed(S.f)?'':' disabled')+'>'+t('全体に戻す')+'</button></div>'
-        +'<p class="note">'+t('2本指で拡大・移動。押さえたまま指を動かすと丸を動かせて、離すと記録します。')+'</p>'
+      h+='<div class="chips" style="margin-top:8px">'+(land?'':'<button class="'+(st.side?'on':'')+'" data-p="side">'+t('表と的を左右に並べる')+'</button>')+(s6.length?'<button class="'+(st.cm?'on':'')+'" data-p="cmode">💬 '+t('的の矢にコメント')+'</button>':'')+'<button data-p="zreset"'+(zoomed(S.f)?'':' disabled')+'>'+t('全体に戻す')+'</button></div>'
+        +'<p class="note"'+(st.cm?' style="color:#ff8c00;font-weight:700"':'')+'>'+(st.cm?t('コメントしたい矢の印を押してください。'):t('2本指で拡大・移動。押さえたまま指を動かすと丸を動かせて、離すと記録します。'))+'</p>'
         +'<button data-p="key" data-v="M" style="width:100%">'+t('的外れ（M）')+'</button>'}
     h+='<div class="row">'+(a.length&&!sel?'<button data-p="cm">💬 '+t('コメント')+'</button>':'')+'<button data-p="undo"'+(isToday&&a.length?'':' disabled')+'>'+t('1本戻す')+'</button></div>'}
   if(a.length&&!sel)h+='<p class="note" style="margin-bottom:0">'+t('前の矢は、表のマスを押すとコメント・直しができます。')+'</p>';
   h+='</div>';
   if(a.length){var e=st.end>=0?st.end:Math.floor((a.length-1)/6);
-    h+=groupCard(t('{0}回目の6射のグルーピング',e+1),a.slice(e*6,e*6+6));
-    h+=groupCard(isToday?t('今日のグルーピング（全部）'):t('この日のグルーピング（全部）'),a);
+    h+=groupCard(t('{0}回目の6射のグルーピング',e+1),a.slice(e*6,e*6+6),e*6);
+    h+=groupCard(isToday?t('今日のグルーピング（全部）'):t('この日のグルーピング（全部）'),a,0);
     var cm=a.map(function(p,i){return p.c?'<div class="li"><div class="m" data-p="cell" data-i="'+i+'"><b>'+t('{0}本目',i+1)+'　'+lab(p)+'</b><div style="white-space:normal">'+esc(p.c)+'</div></div></div>':''}).join('');
     if(cm)h+='<div class="card"><h2>'+t('矢のコメント')+'</h2>'+cm+'</div>';
     h+='<div class="card"><label>'+t('この日のメモ')+'</label><textarea data-pb="memo" rows="2">'+esc(day.memo||'')+'</textarea></div>'}
@@ -137,13 +142,14 @@ function preview(ev,g){var F=FACES[setting().f],p=svgPt(ev,g),r=arrowR(F),n=A.sc
   var at={x:p.x,y:ty,'text-anchor':'middle','font-size':fs,'font-weight':'bold',fill:'#000',stroke:'#fff','stroke-width':fs*0.18,'paint-order':'stroke'};for(var q in at)tx.setAttribute(q,at[q]);
   tx.textContent=n.s===0?'M':(n.x?'X':n.s)}
 function previewHide(g){var c=g.querySelector('#pvc2'),x=g.querySelector('#pvt2');if(c)c.remove();if(x)x.remove()}
-function place(ev,g){var rc=g.getBoundingClientRect();if(!(ev.clientX>=rc.left&&ev.clientX<=rc.right&&ev.clientY>=rc.top&&ev.clientY<=rc.bottom))return;
+function place(ev,g){
+  if(st.cm){var day=find(viewDate()),n2=day?day.arrows.length:0,at=st.sel>=0?st.sel:n2-1,from=Math.floor(at/6)*6,i=nearest(ev,g,from,from+6,setting().f);if(i<0){A.flash(t('矢の印の上を押してください'));return}st.cm=false;A.render();comment(i);return}var rc=g.getBoundingClientRect();if(!(ev.clientX>=rc.left&&ev.clientX<=rc.right&&ev.clientY>=rc.top&&ev.clientY<=rc.bottom))return;
   var f=setting().f,p=svgPt(ev,g),n=A.scoreAt(FACES[f],p.x,p.y,arrowR(FACES[f]));
   add({s:n.s,x:n.x,px:Math.round(p.x*10)/10,py:Math.round(p.y*10)/10,f:f})}
 function bindTarget(){var g=document.getElementById('pracTarget');if(!g)return;tp.p={};clearTimeout(tp.timer);
   g.addEventListener('pointerdown',function(ev){tp.p[ev.pointerId]={x:ev.clientX,y:ev.clientY,sx:ev.clientX,sy:ev.clientY};try{g.setPointerCapture(ev.pointerId)}catch(e){}
     var n=Object.keys(tp.p).length;clearTimeout(tp.timer);
-    if(n===1){tp.moved=false;tp.pinch=false;tp.drag=false;tp.v0=getView(g);preview(ev,g);
+    if(n===1){tp.moved=false;tp.pinch=false;tp.drag=false;tp.v0=getView(g);if(!st.cm)preview(ev,g);
       if(ev.pointerType==='touch')tp.timer=setTimeout(function(){if(Object.keys(tp.p).length===1&&!tp.moved)tp.drag=true},170);
       else{tp.drag=true;ev.preventDefault()}}
     else{tp.pinch=true;tp.moved=true;tp.drag=false;previewHide(g);
@@ -152,7 +158,7 @@ function bindTarget(){var g=document.getElementById('pracTarget');if(!g)return;t
     var k=Object.keys(tp.p),rc=g.getBoundingClientRect();
     if(k.length>=2&&tp.pinch){ev.preventDefault();var a=tp.p[k[0]],b=tp.p[k[1]],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2,w=tp.v0[2]/(d/tp.d0),h=w*tp.v0[3]/tp.v0[2];
       setView(g,[tp.q0.x-(mx-rc.left)/rc.width*w,tp.q0.y-(my-rc.top)/rc.height*h,w,h]);return}
-    if(tp.drag){ev.preventDefault();tp.moved=true;preview(ev,g);return}
+    if(tp.drag&&!st.cm){ev.preventDefault();tp.moved=true;preview(ev,g);return}
     if(!tp.moved&&(Math.abs(ev.clientX-P.sx)>8||Math.abs(ev.clientY-P.sy)>8)){tp.moved=true;clearTimeout(tp.timer);previewHide(g)}
     if(tp.moved&&zoomed(setting().f)&&k.length===1&&Math.abs(ev.clientX-P.sx)>Math.abs(ev.clientY-P.sy)){ev.preventDefault();var v=tp.v0;setView(g,[v[0]-(ev.clientX-P.sx)/rc.width*v[2],v[1],v[2],v[3]])}});
   g.addEventListener('touchmove',function(ev){if((tp.drag||tp.pinch)&&ev.cancelable)ev.preventDefault()},{passive:false});
@@ -167,11 +173,12 @@ function isLand(){try{return window.matchMedia('(orientation:landscape) and (max
 
 /* ---------- 操作 ---------- */
 var el=document.getElementById('v-rec');
-el.addEventListener('click',function(ev){var b=ev.target.closest('[data-p]');if(!b)return;var k=b.dataset.p,i=+b.dataset.i,day=find(viewDate()),a=day?day.arrows:[];
-  if(k==='mode'){st.on=b.dataset.v==='1';st.sel=-1;st.end=-1;st.date=null;keep()}
+el.addEventListener('click',function(ev){var gw=ev.target.closest('.pracG[data-from]');if(gw){var i2=nearest(ev,gw.querySelector('svg'),+gw.dataset.from,+gw.dataset.to,gw.dataset.f);if(i2>=0)comment(i2);return}var b=ev.target.closest('[data-p]');if(!b)return;var k=b.dataset.p,i=+b.dataset.i,day=find(viewDate()),a=day?day.arrows:[];
+  if(k==='mode'){st.on=b.dataset.v==='1';st.cm=false;st.sel=-1;st.end=-1;st.date=null;keep()}
   else if(k==='tab'){st.tab=b.dataset.v;keep()}
   else if(k==='side'){st.side=!st.side;st.follow=true;keep()}
   else if(k==='zreset'){zm=null}
+  else if(k==='cmode'){st.cm=!st.cm}
   else if(k==='key'){var v=b.dataset.v;add(v==='M'?{s:0,x:false}:(v==='X'?{s:10,x:true}:{s:+v,x:false}));return}
   else if(k==='cell'){if(!a[i])return;st.sel=st.sel===i?-1:i;st.end=Math.floor(i/6)}
   else if(k==='end'){if(a.length<=i*6)return;st.end=i}
