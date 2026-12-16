@@ -92,6 +92,7 @@ function guide(){
     [t('直す'),t('表のマスを押すと、書き換え・削除ができます。「1本戻す」は最後の矢を消します。')],
     [t('コメント'),t('直前の矢は「コメント」。前の矢は表のマスを押します。的の矢は「的の矢にコメント」を押してから矢の印を押します。')],
     [t('まとめ'),t('本数・ヒット・36射換算、グルーピング、1日の最高本数と平均本数が見られます。')],
+    [t('本数'),t('「予定」のカレンダーに1日の本数が出ます。近射の本数もそこで入れると、1日の合計になります。')],
     [t('日付'),t('日付が変わると、次の矢は新しい日の記録になります。')],
     [t('戻る'),t('上の「通常の点取りに戻る」を押します。')]];
   return '<div class="card"><p style="margin:0;font-weight:700;line-height:1.6">'+t('点取りの前・合間・後の射を、すべて記録するためのスコアノートです。本数カウントもできます。')+'</p>'
@@ -212,8 +213,39 @@ window.addEventListener('resize',function(){var l=isLand();if(l!==st.land){st.la
 document.addEventListener('click',function(ev){if(!ev.target.closest('#pracBack'))return;st.on=false;st.sel=-1;st.end=-1;st.date=null;keep();A.render();window.scrollTo(0,0)});
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&st.on){A.render()}});
 
+/* ---------- カレンダー：1日の本数（点取り＋対戦＋無制限＋近射） ---------- */
+function counts(){var d=db(),m={};
+  function get(k){return m[k]||(m[k]={sc:0,mt:0,un:0,mk:0,all:0})}
+  function cnt(x){return (x||[]).filter(Boolean).length}
+  d.sessions.forEach(function(S){var n=0;
+    if(S.type==='score'){S.halves.forEach(function(h){h.ends.forEach(function(en){n+=cnt(en)})});if(n)get(S.date).sc+=n}
+    else if(S.type==='match'){(S.sets||[]).forEach(function(s){n+=cnt(s.me)});if(S.so)n+=cnt(S.so.me);if(n)get(S.date).mt+=n}});
+  d.prac.forEach(function(p){if(p.arrows.length)get(p.date).un+=p.arrows.length});
+  var mk=d.maki||{};Object.keys(mk).forEach(function(k){if(mk[k]>0)get(k).mk=mk[k]});
+  Object.keys(m).forEach(function(k){var c=m[k];c.all=c.sc+c.mt+c.un+c.mk});
+  return m}
+function calNumbers(el,sel){var m=counts(),c=m[sel]||{sc:0,mt:0,un:0,mk:0,all:0},month=sel&&null;
+  [].forEach.call(el.querySelectorAll('td[data-act="calDay"]'),function(td){var s=td.querySelector('.cnt'),x=m[td.dataset.v];if(!x){if(s)s.remove();return}
+    if(!s){s=document.createElement('small');s.className='cnt';td.appendChild(s)}s.textContent=x.all});
+  var first=el.querySelector('td[data-act="calDay"]');if(first){var ym=first.dataset.v.slice(0,7),sum=0,days=0;Object.keys(m).forEach(function(k){if(k.slice(0,7)===ym){sum+=m[k].all;days++}});
+    var mo=el.querySelector('#pracMonth');if(mo)mo.textContent=t('この月の合計')+' '+sum+t('本')+(days?'（'+t('{0}日',days)+'）':'')}
+  var set=function(id,v){var x=el.querySelector('#'+id);if(x)x.textContent=v};
+  set('cnSc',c.sc+c.mt);set('cnUn',c.un);set('cnAll',c.all)}
+function cal(el){
+  var card=[].filter.call(el.querySelectorAll('.card'),function(x){var h=x.querySelector('h2');return h&&/^\d{4}-\d{2}-\d{2}$/.test(h.textContent)})[0];if(!card)return;
+  var sel=card.querySelector('h2').textContent,mk=(db().maki||{})[sel]||'';
+  var tb=el.querySelector('table.cal');if(tb)tb.insertAdjacentHTML('afterend','<p class="note" id="pracMonth" style="font-weight:700"></p>');
+  card.insertAdjacentHTML('beforebegin','<div class="card pracCount"><h2>'+sel+' '+t('の本数')+'</h2>'
+    +'<div class="stat"><div><small>'+t('点取り')+'</small><b><span id="cnSc"></span>'+t('本')+'</b></div><div><small>'+t('無制限点取り')+'</small><b><span id="cnUn"></span>'+t('本')+'</b></div></div>'
+    +'<label>'+t('近射の本数')+'</label><input id="pracMaki" data-d="'+sel+'" type="number" inputmode="numeric" min="0" max="5000" placeholder="0" value="'+mk+'">'
+    +'<div class="pracTotal">'+t('1日の合計')+' <b id="cnAll"></b> '+t('本')+'</div></div>');
+  calNumbers(el,sel)}
+var cv=document.getElementById('v-cal');
+cv.addEventListener('input',function(ev){var x=ev.target;if(x.id!=='pracMaki')return;var d=db(),n=Math.max(0,Math.min(5000,Math.floor(+x.value||0)));d.maki=d.maki||{};if(n)d.maki[x.dataset.d]=n;else delete d.maki[x.dataset.d];A.save();calNumbers(cv,x.dataset.d)});
+
 var css=document.createElement('style');
-css.textContent='.pracHelp summary{cursor:pointer;font-weight:700;color:var(--accent);padding:10px 0 2px}.pracHelp p{margin:8px 0;font-size:.85rem;line-height:1.6}'
+css.textContent='table.cal td small.cnt{display:block;font-size:.62rem;font-weight:800;color:var(--accent);line-height:1.1}.pracCount .stat{margin-bottom:8px}.pracTotal{margin-top:10px;text-align:center;font-weight:700;background:var(--tint2);border-radius:12px;padding:10px}.pracTotal b{font-size:1.8rem;margin:0 4px}'
+ +'.pracHelp summary{cursor:pointer;font-weight:700;color:var(--accent);padding:10px 0 2px}.pracHelp p{margin:8px 0;font-size:.85rem;line-height:1.6}'
  +'#pracBack{font:inherit;font-weight:700;color:var(--on);background:var(--accent);border:0;border-radius:999px;padding:8px 16px;min-height:0;margin:4px 0 0;width:auto;cursor:pointer}'
  +'.pracScroll{max-height:42vh;overflow-y:auto;margin-bottom:8px;border-radius:12px;-webkit-overflow-scrolling:touch}'
  +'table.pracT{overflow:visible;border-collapse:separate;border-spacing:0;box-shadow:none}table.pracT th,table.pracT td{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}'
@@ -223,6 +255,6 @@ css.textContent='.pracHelp summary{cursor:pointer;font-weight:700;color:var(--ac
  +'@media (orientation:landscape) and (max-height:600px){.pracSbs svg#pracTarget{max-height:calc(100vh - 130px)}}'
  +'svg.pracTg{width:100%;max-width:520px;max-height:76vh;height:auto;display:block;margin:0 auto}.pracG svg.pracTg{max-width:300px}svg#pracTarget{touch-action:pan-y;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;cursor:crosshair}';
 document.head.appendChild(css);
-window.PRAC={render:render,tabs:function(el){el.insertAdjacentHTML('afterbegin',tabs())}};
+window.PRAC={cal:cal,render:render,tabs:function(el){el.insertAdjacentHTML('afterbegin',tabs())}};
 A.render();
 })();

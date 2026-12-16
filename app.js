@@ -336,7 +336,7 @@ var ACT={
  resetDlg:function(){var d=$('#dlg');d.className='danger';d.innerHTML='<h2 style="color:var(--warn)">⚠ '+t('リセットしますか？')+'</h2><p>'+t('保存してある記録と予定が、すべて消えます。')+'</p><p class="note">'+t('先に「バックアップ保存」をしておくと、あとで元に戻せます。')+'</p><div class="row"><button class="pri" data-act="resetCancel">'+t('やめる')+'</button><button class="warn" data-act="resetNext">'+t('次へ')+'</button></div>';if(!d.open)d.showModal()},
  resetNext:function(){var d=$('#dlg');d.innerHTML='<h2 style="color:var(--warn)">⚠⚠ '+t('本当にリセットしますか？')+'</h2><p><b>'+t('記録 {0}件・予定 {1}件 が消えます。元に戻せません。',DB.sessions.length,DB.events.length)+'</b></p><div class="row"><button class="pri" data-act="resetCancel">'+t('やめる')+'</button><button class="warn" data-act="resetGo">'+t('完全にリセットする')+'</button></div>'},
  resetCancel:function(){var d=$('#dlg');d.close();d.className=''},
- resetGo:function(){DB.sessions=[];DB.events=[];DB.prac=[];DB.cur=null;ui.tgView=null;ui.calSel=null;save();var d=$('#dlg');d.close();d.className='';flash(t('リセットしました'));show('rec')},
+ resetGo:function(){DB.sessions=[];DB.events=[];DB.prac=[];DB.maki={};DB.cur=null;ui.tgView=null;ui.calSel=null;save();var d=$('#dlg');d.close();d.className='';flash(t('リセットしました'));show('rec')},
  anaPur:function(b){ui.anaPur=b.dataset.v;render()},
  anaScope:function(b){ui.anaScope=b.dataset.v;render()},
  mKey:function(b){mKey(b.dataset.v)},
@@ -642,7 +642,8 @@ function buildPrint(S){if(!S)return;var el=$('#printArea'),h;
 /* ================= 予定（カレンダー） ================= */
 function pd(n){return ('0'+n).slice(-2)}
 function dayDiff(a){var p=a.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]),n=new Date();n=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.round((d-n)/86400000)}
-function renderCal(){var el=$('#v-cal'),h='',now=new Date(),m=new Date(now.getFullYear(),now.getMonth()+(ui.calM||0),1),y=m.getFullYear(),mo=m.getMonth();
+function renderCal(){renderCalNormal();if(window.PRAC&&PRAC.cal)PRAC.cal($('#v-cal'))}
+function renderCalNormal(){var el=$('#v-cal'),h='',now=new Date(),m=new Date(now.getFullYear(),now.getMonth()+(ui.calM||0),1),y=m.getFullYear(),mo=m.getMonth();
   var up=DB.events.filter(function(e){return dayDiff(e.date)>=0}).sort(function(a,b){return a.date<b.date?-1:1});
   h+='<div class="card">'+(up.length?'<div class="now" style="margin:0">'+esc(up[0].title)+' <span>'+(dayDiff(up[0].date)===0?t('今日！'):t('あと{0}日',dayDiff(up[0].date)))+'（'+esc(up[0].date)+'）</span></div>':'<p class="note" style="margin:0">'+t('予定はまだありません。試合や大会の日を登録すると、あと何日か表示されます。')+'</p>')+'</div>';
   var ev={},sc={};DB.events.forEach(function(e){(ev[e.date]=ev[e.date]||[]).push(e)});DB.sessions.forEach(function(x){if(x.type==='score'&&stat(x).n>0)sc[x.date]=(sc[x.date]||0)+1});
@@ -695,7 +696,7 @@ function renderSet(){var s=DB.set,h='';
   h+='<div class="card" style="margin-top:56px;border:2px solid var(--warn)"><h2 style="color:var(--warn)">'+t('リセット')+'</h2><p class="note">'+t('記録と予定をすべて消します（設定は残ります）。押しても、すぐには消えません。確認が2回出ます。')+'</p><div class="row"><button class="warn" data-act="resetDlg">'+t('リセットする…')+'</button></div></div><div style="height:40px"></div>';
   $('#v-set').innerHTML=h}
 $('#file').addEventListener('change',function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(String(r.result).replace(/^﻿/,''));if(!d.sessions)throw 0;
-    var ids={};DB.sessions.forEach(function(s){ids[s.id]=1});var n=0;d.sessions.forEach(function(s){if(!ids[s.id]){DB.sessions.push(s);n++}});var eids={};DB.events.forEach(function(e){eids[e.id]=1});(d.events||[]).forEach(function(e){if(!eids[e.id])DB.events.push(e)});(d.prac||[]).forEach(function(p){DB.prac=DB.prac||[];var h=DB.prac.filter(function(q){return q.date===p.date})[0];if(!h){DB.prac.push(p);n++}else if(p.arrows.length>h.arrows.length){h.arrows=p.arrows;h.memo=p.memo;n++}});save();flash(t('{0}件を追加しました',n));render()}catch(e){flash(t('読み込めませんでした'))}};r.readAsText(f);this.value=''});
+    var ids={};DB.sessions.forEach(function(s){ids[s.id]=1});var n=0;d.sessions.forEach(function(s){if(!ids[s.id]){DB.sessions.push(s);n++}});var eids={};DB.events.forEach(function(e){eids[e.id]=1});(d.events||[]).forEach(function(e){if(!eids[e.id])DB.events.push(e)});Object.keys(d.maki||{}).forEach(function(k){DB.maki=DB.maki||{};if((d.maki[k]||0)>(DB.maki[k]||0)){DB.maki[k]=d.maki[k];n++}});(d.prac||[]).forEach(function(p){DB.prac=DB.prac||[];var h=DB.prac.filter(function(q){return q.date===p.date})[0];if(!h){DB.prac.push(p);n++}else if(p.arrows.length>h.arrows.length){h.arrows=p.arrows;h.memo=p.memo;n++}});save();flash(t('{0}件を追加しました',n));render()}catch(e){flash(t('読み込めませんでした'))}};r.readAsText(f);this.value=''});
 var wl=null;function wake(){try{if(DB.set.wake&&navigator.wakeLock){navigator.wakeLock.request('screen').then(function(l){wl=l}).catch(function(){})}else if(wl){wl.release();wl=null}}catch(e){}}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')wake()});
 wake();
